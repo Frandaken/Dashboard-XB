@@ -2,16 +2,49 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Editorial School Agenda Design Tokens — Putra Nirmala Slate Blue (#5969A4) & Dim-Screen High Contrast */
+:root {
+  --pn-canvas: #F4F6FA;
+  --pn-surface: #FFFFFF;
+  --pn-surface-muted: #ECEFF6;
+  --pn-border: #CBD3E4;
+  --pn-border-subtle: #DCE2EF;
+  --pn-ink: #0F1420;
+  --pn-ink-secondary: #3B4459;
+  --pn-slate: #5969A4;
+  --pn-slate-solid: #46558F;
+  --pn-slate-tint: #E8EDF9;
+  --pn-slate-ink: #1C2754;
+  --pn-forest: #1E4335;
+  --pn-forest-tint: #E6F2EC;
+}
+
+.dark {
+  --pn-canvas: #0E1118;
+  --pn-surface: #161B27;
+  --pn-surface-muted: #1D2333;
+  --pn-border: #2E374E;
+  --pn-border-subtle: #252D40;
+  --pn-ink: #F8FAFC;
+  --pn-ink-secondary: #C3CCDF;
+  --pn-slate: #8FA2E6;
+  --pn-slate-solid: #5969A4;
+  --pn-slate-tint: #222B4A;
+  --pn-slate-ink: #E8EEFF;
+  --pn-forest: #6EE7B7;
+  --pn-forest-tint: #132B21;
+}
+
 /* Glass backdrop blur tint supporting dynamic app theme */
 .modal-backdrop-tint {
-  background-color: rgba(18, 19, 22, 0.45);
+  background-color: rgba(15, 20, 32, 0.5);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 html.dark .modal-backdrop-tint,
 .dark .modal-backdrop-tint {
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: rgba(8, 10, 16, 0.78);
 }
 
 @layer base {
@@ -24,12 +57,12 @@ html.dark .modal-backdrop-tint,
   .dark body,
   .dark #root {
     color-scheme: dark;
-    background-color: #111215;
+    background-color: var(--pn-canvas);
   }
 
   body {
-    background-color: #F8F9FA;
-    color: #191B1F;
+    background-color: var(--pn-canvas);
+    color: var(--pn-ink);
     margin: 0;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -39,23 +72,24 @@ html.dark .modal-backdrop-tint,
   }
 
   .dark body {
-    background-color: #111215;
-    color: #F1F3F5;
+    background-color: var(--pn-canvas);
+    color: var(--pn-ink);
   }
 
-  /* Accessibility focus ring standard */
+  /* Accessibility focus ring standard — Putra Nirmala Slate Blue */
   :focus-visible {
-    outline: 2px solid #1E3A2F;
+    outline: 2px solid var(--pn-slate-solid);
     outline-offset: 2px;
   }
 
   .dark :focus-visible {
-    outline: 2px solid #34D399;
+    outline: 2px solid #9FB0EC;
   }
 }
 
 .font-editorial {
   font-family: 'Fraunces', Georgia, serif;
+  text-wrap: balance;
 }
 
 @keyframes fadeIn {
@@ -74,10 +108,10 @@ html.dark .modal-backdrop-tint,
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-10deg);
+    transform: rotate(-8deg);
   }
   75% {
-    transform: rotate(10deg);
+    transform: rotate(8deg);
   }
 }
 
@@ -91,50 +125,35 @@ html.dark .modal-backdrop-tint,
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: opacity, transform;
 }
 
 .animate-subtle-tilt {
-  animation: subtleTilt 0.4s ease-in-out;
+  animation: subtleTilt 0.35s ease-in-out;
 }
 
 .animate-subtle-bounce {
-  animation: subtleBounce 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: subtleBounce 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Micro-interaction ease & transitions */
+/* Calm micro-interaction utilities (no decorative hover lift/scale on static cards) */
 .transition-micro {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .hover-card-lift {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-}
-
-.hover-card-lift:hover {
-  transform: translateY(-2px);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .hover-scale-tap {
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.hover-scale-tap:hover {
-  transform: scale(1.03);
-}
-
-.hover-scale-tap:active {
-  transform: scale(0.95);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   .animate-subtle-tilt,
-  .animate-subtle-bounce,
-  .hover-card-lift:hover,
-  .hover-scale-tap:hover,
-  .hover-scale-tap:active {
+  .animate-subtle-bounce {
     animation: none !important;
     transform: none !important;
   }

@@ -13,8 +13,6 @@ const getTypePriority = (t?: TaskType) => (t === 'sumatif' ? 3 : t === 'pr' ? 2 
 export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment }) => {
   const [expandedTasks, setExpandedTasks] = useState<Record<string, boolean>>({});
 
-  // Filter out agenda tasks - strictly only show sumatif & PR in Penugasan & Penilaian panel
-  // Also defensively merge tasks sharing the same subject name at different times
   const displayTasks = useMemo(() => {
     const filtered = (tasks || []).filter(t => t.taskType !== 'agenda');
     const grouped = new Map<string, TaskItem[]>();
@@ -79,23 +77,24 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
   };
 
   return (
-    <div
+    <section
       id="task-banner"
-      className="bg-amber-50/70 dark:bg-[#1A1409] border border-amber-300/60 dark:border-amber-900/50 rounded-xl p-3 sm:p-3.5 flex flex-col gap-2.5 transition-colors flex-shrink-0"
+      aria-label="Penugasan dan Penilaian"
+      className="bg-[#FFF9E6] dark:bg-[#231A0A] border-[1.5px] border-[#B45309]/50 dark:border-[#FBBF24]/45 rounded-xl overflow-hidden transition-colors flex-shrink-0"
     >
-      <div className="flex items-center justify-between pb-1.5 border-b border-amber-200 dark:border-amber-900/40">
+      <div className="px-3.5 py-2.5 border-b border-[#B45309]/25 dark:border-[#FBBF24]/25 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-          <h3 className="font-semibold text-xs sm:text-[13px] text-amber-950 dark:text-amber-200 tracking-tight">
+          <AlertCircle className="w-4 h-4 text-[#92400E] dark:text-[#FDE68A] flex-shrink-0" />
+          <h3 className="font-editorial font-bold text-sm sm:text-base text-[#78350F] dark:text-[#FEF3C7] tracking-tight tabular-nums">
             Penugasan &amp; Penilaian ({displayTasks.length})
           </h3>
         </div>
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white/90 dark:bg-[#261B06] text-amber-900 dark:text-amber-300 border border-amber-300/50 dark:border-amber-800/50">
-          Perlu Diperhatikan
+        <span className="text-xs font-bold text-[#92400E] dark:text-[#FDE68A]">
+          Perlu diperhatikan
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#B45309]/25 dark:divide-[#FBBF24]/20 bg-white dark:bg-[#161B27]">
         {displayTasks.map((task, i) => {
           const taskKey = task.id || `task_${i}_${task.subject}`;
           const isSumatif = task.taskType === 'sumatif';
@@ -125,22 +124,22 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
             return (
               <div
                 key={entryKey}
-                className={showSubHeader ? 'pt-2 mt-2 border-t border-stone-100 dark:border-stone-800/70 first:pt-0 first:mt-0 first:border-t-0' : ''}
+                className={showSubHeader ? 'pt-2.5 mt-2.5 border-t border-[#DCE2EF] dark:border-[#252D40] first:pt-0 first:mt-0 first:border-t-0' : ''}
               >
                 {showSubHeader && (entry.time || entry.taskType) && (
-                  <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap text-xs">
                     {entry.time && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-stone-600 dark:text-stone-400 bg-stone-50 dark:bg-[#1A1C20] px-1.5 py-0.5 rounded border border-stone-200/70 dark:border-stone-800/70 tabular-nums">
-                        <Clock className="w-2.5 h-2.5 text-stone-400" />
+                      <span className="inline-flex items-center gap-1 font-bold text-[#3B4459] dark:text-[#C3CCDF] tabular-nums">
+                        <Clock className="w-3 h-3" />
                         {entry.time}
                       </span>
                     )}
                     {entry.taskType && (
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${
                           entryIsSumatif
-                            ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-800'
-                            : 'bg-amber-100/80 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300/60 dark:border-amber-800/60'
+                            ? 'bg-[#FFE4E6] dark:bg-[#3B1520] text-[#9F1239] dark:text-[#FDA4AF]'
+                            : 'bg-[#FEF3C7] dark:bg-[#36270B] text-[#92400E] dark:text-[#FDE68A]'
                         }`}
                       >
                         {entryIsSumatif ? 'Sumatif' : 'PR'}
@@ -149,33 +148,31 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
                   </div>
                 )}
 
-                {/* Task Title */}
                 <div className="flex items-start justify-between gap-2">
                   <div
                     onClick={hasDetails ? () => toggleTask(entryKey) : undefined}
-                    className={`text-xs sm:text-sm font-medium leading-snug flex-1 ${
+                    className={`text-sm sm:text-[15px] leading-snug flex-1 ${
                       entryIsSumatif
-                        ? 'font-bold text-stone-950 dark:text-white'
-                        : 'text-stone-900 dark:text-stone-100'
+                        ? 'font-bold text-[#0F1420] dark:text-[#FFFFFF]'
+                        : 'font-semibold text-[#0F1420] dark:text-[#F8FAFC]'
                     } ${
-                      hasDetails ? 'cursor-pointer hover:text-amber-800 dark:hover:text-amber-200 transition-colors' : ''
+                      hasDetails ? 'cursor-pointer hover:text-[#46558F] dark:hover:text-[#9FB0EC] transition-colors' : ''
                     }`}
                   >
                     <FormattedText content={title} inline />
                   </div>
 
-                  {/* Expand button only if multiple lines */}
                   {hasDetails && (
                     <button
                       type="button"
                       onClick={() => toggleTask(entryKey)}
                       aria-expanded={isExpanded}
                       aria-label={isExpanded ? 'Tutup detail penugasan' : 'Lihat detail penugasan'}
-                      className="flex items-center gap-1 text-[11px] font-semibold text-[#B45309] dark:text-[#FBBF24] hover:text-[#78350F] dark:hover:text-[#FDE68A] bg-[#FEF3C7]/60 dark:bg-[#261B06] hover:bg-[#FEF3C7] px-2 py-0.5 rounded-md border border-[#FCD34D]/60 dark:border-[#523A0F] hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer select-none flex-shrink-0"
+                      className="flex items-center gap-1 text-xs font-bold text-[#92400E] dark:text-[#FDE68A] bg-[#FEF3C7] dark:bg-[#36270B] hover:bg-[#FDE68A] dark:hover:bg-[#47330E] px-2 py-0.5 rounded-md border border-[#F59E0B]/50 dark:border-[#92400E] transition-colors cursor-pointer select-none flex-shrink-0"
                     >
                       <span>{isExpanded ? 'Tutup' : 'Detail'}</span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
                           isExpanded ? 'rotate-180' : ''
                         }`}
                       />
@@ -183,23 +180,21 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
                   )}
                 </div>
 
-                {/* Expanded Details Field */}
                 {hasDetails && isExpanded && (
-                  <div className="mt-2.5 pt-2 border-t border-[#FCD34D]/60 dark:border-[#382606] text-xs text-stone-800 dark:text-stone-200 leading-relaxed bg-[#FFFBEB] dark:bg-[#140D04] p-2.5 rounded-lg border border-[#FDE68A] dark:border-[#382606] animate-fade-in font-normal shadow-2xs">
+                  <div className="mt-2 pt-2 text-xs sm:text-[13px] text-[#0F1420] dark:text-[#F8FAFC] leading-relaxed bg-[#F4F6FA] dark:bg-[#1D2333] p-2.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] animate-fade-in font-normal">
                     <FormattedText content={details} />
                   </div>
                 )}
 
-                {/* Attachment Button */}
                 {entry.attachment && (
-                  <div className="mt-2 pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
+                  <div className="mt-2 pt-2 border-t border-[#DCE2EF] dark:border-[#252D40]">
                     <button
                       type="button"
                       onClick={() => onOpenAttachment?.(entry.attachment!, task.subject)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-[#122A1E] dark:text-emerald-300 border border-emerald-600/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 hover:scale-[1.02] active:scale-95 transition-all duration-150 cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#E8EDF9] text-[#1C2754] dark:bg-[#222B4A] dark:text-[#E8EEFF] border border-[#5969A4]/45 dark:border-[#8FA2E6]/45 hover:bg-[#DCE4F7] dark:hover:bg-[#2B375E] transition-colors cursor-pointer"
                     >
-                      <FileImage className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>Lampiran: {entry.attachment.filename || 'Lihat Gambar'}</span>
+                      <FileImage className="w-3.5 h-3.5" />
+                      <span>Lampiran: {entry.attachment.filename || 'Lihat gambar'}</span>
                     </button>
                   </div>
                 )}
@@ -210,42 +205,38 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
           return (
             <div
               key={taskKey}
-              className={`bg-white dark:bg-[#141518] rounded-lg p-3 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-xs transition-all duration-200 border group ${
-                isSumatif
-                  ? 'border-rose-300 dark:border-rose-900/80 shadow-xs hover:border-rose-400'
-                  : 'border-amber-200/80 dark:border-amber-900/40 hover:border-amber-400/80'
+              className={`p-3.5 flex flex-col justify-between ${
+                isSumatif ? 'bg-[#FFF7F8] dark:bg-[#1E1116]' : ''
               }`}
             >
               <div>
-                {/* Header row: Subject, Task Type & Time */}
                 <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2 py-0.5 rounded text-xs font-semibold bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-stone-700 group-hover:border-stone-300 dark:group-hover:border-stone-600 transition-colors">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-[#0F1420] dark:text-[#FFFFFF]">
                       {task.subject}
                     </span>
 
-                    {/* Task type badge */}
                     {isSumatif ? (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-800 flex items-center gap-1 group-hover:scale-105 transition-transform duration-200">
-                        <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400" />
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-[#FFE4E6] dark:bg-[#3B1520] text-[#9F1239] dark:text-[#FDA4AF] border border-[#FDA4AF]/70 dark:border-[#9F1239] inline-flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
                         <span>Sumatif</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-100/80 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300/60 dark:border-amber-800/60 group-hover:scale-105 transition-transform duration-200">
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-[#FEF3C7] dark:bg-[#36270B] text-[#92400E] dark:text-[#FDE68A] border border-[#F59E0B]/50 dark:border-[#92400E]">
                         PR
                       </span>
                     )}
 
                     {hasMultipleEntries && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-stone-100 dark:bg-stone-800/90 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700/80">
-                        {task.entries!.length} Tugas
+                      <span className="text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF] tabular-nums">
+                        {task.entries!.length} tugas
                       </span>
                     )}
                   </div>
 
                   {task.time && (
-                    <span className="flex items-center gap-1 text-xs font-mono font-medium text-stone-600 dark:text-stone-400 bg-stone-50 dark:bg-[#1A1C20] px-2 py-0.5 rounded border border-stone-200/70 dark:border-stone-800/70 tabular-nums">
-                      <Clock className="w-3 h-3 text-stone-400" />
+                    <span className="flex items-center gap-1 text-xs font-bold text-[#263159] dark:text-[#DCE3F9] tabular-nums">
+                      <Clock className="w-3 h-3" />
                       {task.time}
                     </span>
                   )}
@@ -265,6 +256,6 @@ export const TaskBanner: React.FC<TaskBannerProps> = ({ tasks, onOpenAttachment 
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

@@ -1522,7 +1522,7 @@ export default function App() {
         isScrollableMode
           ? 'min-h-screen h-auto overflow-x-clip overflow-y-visible'
           : 'min-h-screen lg:h-screen lg:max-h-screen overflow-y-auto lg:overflow-hidden'
-      } bg-[#F8F9FA] dark:bg-[#111215] text-[#191B1F] dark:text-[#F1F3F5] p-2.5 sm:p-3 lg:p-3.5 flex flex-col font-sans transition-colors duration-200 relative`}
+      } bg-[#F4F6FA] dark:bg-[#0E1118] text-[#0F1420] dark:text-[#F8FAFC] p-2.5 sm:p-3 lg:p-4 flex flex-col font-sans transition-colors duration-200 relative`}
       style={{
         overscrollBehaviorY: isScrollableMode ? 'auto' : 'contain'
       }}
@@ -1549,7 +1549,7 @@ export default function App() {
 
       <div
         className={`max-w-[1600px] w-full mx-auto flex flex-col ${
-          isScrollableMode ? 'gap-3' : 'flex-1 min-h-0 gap-2.5'
+          isScrollableMode ? 'gap-3.5' : 'flex-1 min-h-0 gap-3'
         } transition-transform duration-200 ease-out`}
         style={{
           transform: pullDistance > 0 ? `translateY(${Math.min(pullDistance * 0.45, 42)}px)` : undefined,
@@ -1583,7 +1583,7 @@ export default function App() {
           <DashboardSkeleton scrollableLayout={isScrollableMode} />
         ) : (
           <main
-            className={`grid grid-cols-1 lg:grid-cols-12 gap-3 ${
+            className={`grid grid-cols-1 lg:grid-cols-12 gap-3.5 ${
               isScrollableMode
                 ? 'h-auto items-start overflow-visible pb-8'
                 : 'flex-1 min-h-0 items-stretch overflow-visible lg:overflow-hidden pb-4 lg:pb-0'
@@ -1615,12 +1615,12 @@ export default function App() {
                 createPortal(
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none fixed top-1/2 -translate-y-1/2 z-40 flex items-center gap-1 px-2.5 py-1.5 rounded-full border shadow-md backdrop-blur-xs text-xs font-semibold transition-colors ${
+                    className={`pointer-events-none fixed top-1/2 -translate-y-1/2 z-40 flex items-center gap-1 px-3 py-1.5 rounded-lg border shadow-md text-xs font-bold transition-colors ${
                       swipeHintDirection === 'prev' ? 'left-3' : 'right-3'
                     } ${
                       swipeReadyDirection
-                        ? 'bg-[#1E3A2F] text-white border-emerald-500/50 dark:bg-emerald-700 dark:border-emerald-400/50'
-                        : 'bg-white/90 dark:bg-[#18191C]/90 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700'
+                        ? 'bg-[#46558F] dark:bg-[#5969A4] text-white border-[#46558F] dark:border-[#8FA2E6]'
+                        : 'bg-white/95 dark:bg-[#161B27]/95 text-[#0F1420] dark:text-[#F8FAFC] border-[#CBD3E4] dark:border-[#2E374E]'
                     }`}
                   >
                     {swipeHintDirection === 'prev' ? (
@@ -1637,7 +1637,7 @@ export default function App() {
                   </div>,
                   document.body
                 )}
-              {/* Shortcut Grid: HANYA BERLAKU BILA SPACE HORIZONTAL KECIL (sm:hidden) */}
+              {/* Shortcut Grid: Mobile only (sm:hidden) */}
               <MobileQuickActions
                 onOpenSearch={() => setIsSearchOpen(true)}
                 onOpenKasMurid={() => setIsKasModalOpen(true)}
@@ -1659,46 +1659,48 @@ export default function App() {
               />
 
               {/* Hero Section Tabs: Switch between Daily Schedule and Upcoming Deadlines */}
-              <div className="flex items-center justify-between gap-2 p-1 bg-stone-100/90 dark:bg-[#151619] rounded-xl border border-stone-200/80 dark:border-stone-800/80 flex-shrink-0">
+              <div className="flex items-center justify-between gap-2 p-1 bg-[#ECEFF6] dark:bg-[#161B27] rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] flex-shrink-0">
                 <div className="flex items-center gap-1 w-full sm:w-auto" role="tablist" aria-label="Pilihan Tampilan Agenda">
                   <button
                     type="button"
                     onClick={() => setHeroActiveTab('schedule')}
-                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer ${
+                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F] ${
                       heroActiveTab === 'schedule'
-                        ? 'bg-white dark:bg-[#202227] text-stone-900 dark:text-stone-100 shadow-2xs border border-stone-200/70 dark:border-stone-700/80 font-bold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-[#1D1E22]'
+                        ? 'bg-white dark:bg-[#222B4A] text-[#0F1420] dark:text-[#FFFFFF] border border-[#5969A4]/50 dark:border-[#8FA2E6]/50 font-bold'
+                        : 'text-[#3B4459] dark:text-[#C3CCDF] hover:text-[#0F1420] dark:hover:text-[#FFFFFF] hover:bg-white/60 dark:hover:bg-[#1D2333] border border-transparent'
                     }`}
                     aria-selected={heroActiveTab === 'schedule'}
                     role="tab"
                   >
-                    <CalendarIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                    <CalendarIcon className="w-3.5 h-3.5 text-[#46558F] dark:text-[#9FB0EC]" />
                     <span>Agenda Harian</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setHeroActiveTab('deadlines')}
-                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer relative ${
+                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F] ${
                       heroActiveTab === 'deadlines'
-                        ? 'bg-white dark:bg-[#202227] text-amber-900 dark:text-amber-200 shadow-2xs border border-amber-300/70 dark:border-amber-800/80 font-bold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-[#1D1E22]'
+                        ? 'bg-white dark:bg-[#2A1F08] text-[#78350F] dark:text-[#FEF3C7] border border-[#B45309]/50 dark:border-[#FBBF24]/50 font-bold'
+                        : 'text-[#3B4459] dark:text-[#C3CCDF] hover:text-[#0F1420] dark:hover:text-[#FFFFFF] hover:bg-white/60 dark:hover:bg-[#1D2333] border border-transparent'
                     }`}
                     aria-selected={heroActiveTab === 'deadlines'}
                     role="tab"
                   >
-                    <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <Clock className="w-3.5 h-3.5 text-[#92400E] dark:text-[#FDE68A]" />
                     <span>Tenggat Mendatang</span>
                     {upcomingDeadlinesCount > 0 ? (
-                      <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
-                        heroActiveTab === 'deadlines'
-                          ? 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-300'
-                      }`}>
-                        {upcomingDeadlinesCount > 3 ? `3 dari ${upcomingDeadlinesCount}` : upcomingDeadlinesCount}
+                      <span
+                        className={`text-xs font-bold px-1.5 py-0.5 rounded-md leading-none tabular-nums ${
+                          heroActiveTab === 'deadlines'
+                            ? 'bg-[#FEF3C7] dark:bg-[#3D2C0B] text-[#78350F] dark:text-[#FDE68A]'
+                            : 'bg-[#DCE2EF] dark:bg-[#252D40] text-[#0F1420] dark:text-[#F8FAFC]'
+                        }`}
+                      >
+                        {upcomingDeadlinesCount > 3 ? `3/${upcomingDeadlinesCount}` : upcomingDeadlinesCount}
                       </span>
                     ) : heroActiveTab === 'deadlines' ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
+                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-md leading-none tabular-nums bg-[#DCE2EF] dark:bg-[#252D40] text-[#3B4459] dark:text-[#C3CCDF]">
                         0
                       </span>
                     ) : null}
@@ -1706,18 +1708,18 @@ export default function App() {
                 </div>
 
                 {heroActiveTab === 'deadlines' ? (
-                  <span className="hidden sm:inline-block text-[11px] text-stone-500 dark:text-stone-400 font-medium px-2">
+                  <span className="hidden sm:inline-block text-xs text-[#3B4459] dark:text-[#C3CCDF] font-semibold px-2 tabular-nums">
                     {upcomingDeadlinesCount === 0
-                      ? 'Tidak Ada Tenggat Mendatang'
+                      ? 'Tidak ada tenggat mendatang'
                       : upcomingDeadlinesCount > 3
-                      ? `3 dari ${upcomingDeadlinesCount} Tugas Terdekat`
+                      ? `3 dari ${upcomingDeadlinesCount} tugas terdekat`
                       : upcomingDeadlinesCount === 1
-                      ? '1 Tugas Terdekat'
-                      : `${upcomingDeadlinesCount} Tugas Terdekat`}
+                      ? '1 tugas terdekat'
+                      : `${upcomingDeadlinesCount} tugas terdekat`}
                   </span>
                 ) : (
-                  <span className="hidden sm:inline-block text-[11px] text-stone-500 dark:text-stone-400 font-medium px-2">
-                    Jadwal & Agenda Kelas
+                  <span className="hidden sm:inline-block text-xs text-[#3B4459] dark:text-[#C3CCDF] font-semibold px-2">
+                    Jadwal dan agenda kelas
                   </span>
                 )}
               </div>
@@ -1725,199 +1727,197 @@ export default function App() {
               {heroActiveTab === 'schedule' ? (
                 <>
                   {/* Date Title with Navigation */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-stone-200/80 dark:border-stone-800/80 flex-shrink-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <div className="relative overflow-hidden inline-flex min-h-[36px] items-center">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#CBD3E4] dark:border-[#2E374E] flex-shrink-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <div className="relative overflow-hidden inline-flex min-h-[38px] items-center">
+                        <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
+                          <motion.h2
+                            key={activeISO}
+                            custom={slideDirection}
+                            variants={titleSlideVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            className="font-editorial font-bold text-2xl sm:text-3xl lg:text-[32px] text-[#0F1420] dark:text-[#FFFFFF] tracking-tight leading-tight"
+                          >
+                            {activeInfo.formattedDate}
+                          </motion.h2>
+                        </AnimatePresence>
+                      </div>
+                      {activeISO === todayWIB.iso ? (
+                        <span className="px-3 py-1 rounded-md text-xs sm:text-sm font-bold bg-[#46558F] dark:bg-[#5969A4] text-white whitespace-nowrap">
+                          Hari Ini
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold bg-[#ECEFF6] dark:bg-[#1D2333] text-[#0F1420] dark:text-[#F8FAFC] border border-[#CBD3E4] dark:border-[#2E374E]">
+                            {(todayWIB.dayOfWeek === 0 || todayWIB.dayOfWeek === 6) && activeISO === defaultSchoolISO
+                              ? `Agenda ${activeInfo.dowName} depan`
+                              : 'Sedang ditampilkan'}
+                          </span>
+                          <button
+                            onClick={() => {
+                              setSlideDirection(todayWIB.iso >= activeISO ? 1 : -1);
+                              setActiveISO(todayWIB.iso);
+                              setIsManualDate(true);
+                            }}
+                            className="px-3 py-1 rounded-md text-xs sm:text-sm font-semibold bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#E8EEFF] border border-[#5969A4]/45 dark:border-[#8FA2E6]/45 hover:bg-[#DCE4F7] dark:hover:bg-[#2B375E] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
+                            title={`Lihat Agenda Hari Ini (${todayWIB.dowName}, ${todayWIB.day} ${MONTH_ID[todayWIB.month]})`}
+                            aria-label="Kembali ke agenda hari ini"
+                          >
+                            Lihat Hari Ini
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Prev / Next Day Steppers & Salin Agenda */}
+                    <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                      <button
+                        onClick={handleCopyDailySummary}
+                        aria-label={dailyCopied ? 'Agenda hari ini tersalin ke clipboard' : 'Salin Agenda Harian'}
+                        title={dailyCopied ? 'Tersalin ke clipboard!' : 'Salin Agenda Hari Ini ke WhatsApp'}
+                        className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F] ${
+                          dailyCopied
+                            ? 'bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border-[#1E4335]/40 dark:border-[#6EE7B7]/40'
+                            : 'border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333] hover:border-[#5969A4] text-[#0F1420] dark:text-[#F8FAFC]'
+                        }`}
+                      >
+                        {dailyCopied ? (
+                          <Check className="w-4 h-4 animate-subtle-bounce" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+
+                      <button
+                        onClick={() => handleStepDay(-1)}
+                        aria-label="Agenda Hari Sebelumnya"
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333] hover:border-[#5969A4] text-xs sm:text-sm font-semibold text-[#0F1420] dark:text-[#F8FAFC] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
+                        title="Hari Sebelumnya"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        <span>Sebelumnya</span>
+                      </button>
+                      <button
+                        onClick={() => handleStepDay(1)}
+                        aria-label="Agenda Hari Berikutnya"
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333] hover:border-[#5969A4] text-xs sm:text-sm font-semibold text-[#0F1420] dark:text-[#F8FAFC] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
+                        title="Hari Berikutnya"
+                      >
+                        <span>Berikutnya</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Dynamic Day Content with horizontal slide transition */}
+                  <div className={isScrollableMode ? 'flex flex-col relative overflow-x-clip' : 'flex-1 flex flex-col min-h-0 relative overflow-hidden'}>
                     <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
-                      <motion.h2
+                      <motion.div
                         key={activeISO}
                         custom={slideDirection}
-                        variants={titleSlideVariants}
+                        variants={scheduleSlideVariants}
                         initial="enter"
                         animate="center"
                         exit="exit"
-                        className="font-editorial font-bold text-xl sm:text-2xl lg:text-3xl text-stone-900 dark:text-stone-100 tracking-tight leading-tight"
+                        className={isScrollableMode ? 'flex flex-col gap-3 w-full' : 'flex-1 flex flex-col gap-2.5 min-h-0 w-full'}
                       >
-                        {activeInfo.formattedDate}
-                      </motion.h2>
+                        {/* Smart Notice if displayed date differs from WIB date */}
+                        {activeISO !== todayWIB.iso && !isManualDate && (
+                          <div className="px-3.5 py-2.5 rounded-xl bg-[#E8EDF9] dark:bg-[#1D2542] border border-[#5969A4]/40 dark:border-[#8FA2E6]/40 text-[#0F1420] dark:text-[#F8FAFC] text-xs sm:text-[13px] flex items-center gap-2 flex-shrink-0">
+                            <CalendarIcon className="w-4 h-4 text-[#46558F] dark:text-[#9FB0EC] flex-shrink-0" />
+                            <span className="font-medium">
+                              {todayWIB.dayOfWeek === 0 || todayWIB.dayOfWeek === 6
+                                ? `Hari ini libur sekolah (${todayWIB.formattedDate}). Menampilkan agenda hari efektif terdekat: ${activeInfo.formattedDate}.`
+                                : `Menampilkan agenda hari efektif terdekat: ${activeInfo.formattedDate}.`}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* 1. SITATIB Pengumuman Banner */}
+                        <SitatibSummaryBanner
+                          data={sitatibData}
+                          onOpenModal={openSitatibModal}
+                          onOpenAttachment={handleOpenSitatibAttachment}
+                        />
+
+                        {/* 2. SITATIB Class Activity Banner */}
+                        {activeSitatibActivities.length > 0 && (
+                          <SitatibActivityBanner
+                            activities={activeSitatibActivities}
+                            todayISO={todayWIB.iso}
+                            onOpenSitatibActivities={() => openSitatibModal('activities')}
+                          />
+                        )}
+
+                        {/* 3. Official SMA Putra Nirmala Website Agenda Banner */}
+                        {activeWebsiteAgenda.length > 0 && (
+                          <WebsiteAgendaBanner
+                            items={activeWebsiteAgenda}
+                            todayISO={todayWIB.iso}
+                          />
+                        )}
+
+                        {/* Event Notice Banner (All-day / Multi-day events from iCal) */}
+                        {activeEventNotices.length > 0 && (
+                          <EventNoticeBanner
+                            notices={activeEventNotices}
+                            onOpenAttachment={handleOpenAttachment}
+                            todayISO={todayWIB.iso}
+                          />
+                        )}
+
+                        {/* Penugasan Banner */}
+                        {activeTasks.length > 0 && (
+                          <TaskBanner
+                            tasks={activeTasks}
+                            onOpenAttachment={handleOpenAttachment}
+                          />
+                        )}
+
+                        {/* Schedule Blocks (Tier 2 Ledger + Bacaan Injil Spotlight, Tier 1 Jadwal Pelajaran) */}
+                        <ScheduleBlocks
+                          mbg={activeMbg}
+                          piket={activePiket}
+                          doa={activeDoa}
+                          pelajaran={activePelajaran}
+                          dowName={activeDow}
+                          iceBreaking={activeIceBreaking}
+                          onOpenAttachment={handleOpenAttachment}
+                          isoDate={activeISO}
+                          isToday={activeISO === todayWIB.iso}
+                          scrollableLayout={isScrollableMode}
+                        />
+                      </motion.div>
                     </AnimatePresence>
                   </div>
-                  {activeISO === todayWIB.iso ? (
-                    <span className="px-3 py-1 rounded-md text-xs sm:text-sm font-bold bg-emerald-50 dark:bg-[#122A1E] text-emerald-900 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-500/35">
-                      Hari Ini
-                    </span>
-                  ) : (
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-3 py-1 rounded-md text-xs sm:text-sm font-semibold bg-stone-100 dark:bg-[#1B1D22] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700">
-                        {(todayWIB.dayOfWeek === 0 || todayWIB.dayOfWeek === 6) && activeISO === defaultSchoolISO
-                          ? `Agenda ${activeInfo.dowName} Depan`
-                          : 'Sedang Ditampilkan'}
-                      </span>
-                      <button
-                        onClick={() => {
-                          setSlideDirection(todayWIB.iso >= activeISO ? 1 : -1);
-                          setActiveISO(todayWIB.iso);
-                          setIsManualDate(true);
-                        }}
-                        className="px-3 py-1 rounded-md text-xs sm:text-sm font-semibold bg-emerald-50 dark:bg-[#122A1E] text-emerald-900 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-500/35 hover:bg-emerald-100/70 dark:hover:bg-[#1A382B] hover:-translate-y-0.5 hover:shadow-xs active:scale-95 transition-all duration-150 cursor-pointer"
-                        title={`Lihat Agenda Hari Ini (${todayWIB.dowName}, ${todayWIB.day} ${MONTH_ID[todayWIB.month]})`}
-                        aria-label="Kembali ke agenda hari ini"
-                      >
-                        Lihat Hari Ini
-                      </button>
-                    </div>
-                  )}
+                </>
+              ) : (
+                /* Upcoming Deadlines Tab View */
+                <div className={isScrollableMode ? 'flex flex-col overflow-visible' : 'flex-1 flex flex-col min-h-0 overflow-y-auto pr-0.5'}>
+                  <UpcomingDeadlinesTab
+                    tasksByDate={dataStore.tasksByDate}
+                    todayISO={todayWIB.iso}
+                    currentTimeWIB={currentWIBTime}
+                    onSelectDate={iso => {
+                      setSelectedISO(iso);
+                      handleSelectDate(iso);
+                    }}
+                    onOpenAttachment={handleOpenAttachment}
+                    onSwitchToSchedule={() => setHeroActiveTab('schedule')}
+                    darkMode={darkMode}
+                  />
                 </div>
+              )}
+            </section>
 
-                {/* Prev / Next Day Steppers with accessible touch targets & Salin Agenda (Icon Only) */}
-                <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
-                  <button
-                    onClick={handleCopyDailySummary}
-                    aria-label={dailyCopied ? 'Agenda hari ini tersalin ke clipboard' : 'Salin Agenda Harian'}
-                    title={dailyCopied ? 'Tersalin ke clipboard!' : 'Salin Agenda Hari Ini ke WhatsApp'}
-                    className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 group ${
-                      dailyCopied
-                        ? 'bg-emerald-50 dark:bg-[#122A1E] text-emerald-800 dark:text-emerald-300 border-emerald-600/40 shadow-xs'
-                        : 'border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#18191C] hover:bg-stone-100 dark:hover:bg-[#222429] hover:border-stone-300 dark:hover:border-stone-700 hover:shadow-xs text-stone-800 dark:text-stone-200'
-                    }`}
-                  >
-                    {dailyCopied ? (
-                      <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-subtle-bounce" />
-                    ) : (
-                      <Copy className="w-4 h-4 text-stone-600 dark:text-stone-300 transition-transform duration-150 group-hover:scale-110" />
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => handleStepDay(-1)}
-                    aria-label="Agenda Hari Sebelumnya"
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#18191C] hover:bg-stone-100 dark:hover:bg-[#222429] hover:border-stone-300 dark:hover:border-stone-700 hover:-translate-y-0.5 hover:shadow-xs text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200 transition-all duration-150 cursor-pointer active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F] group"
-                    title="Hari Sebelumnya"
-                  >
-                    <ChevronLeft className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                    <span className="inline">Sebelumnya</span>
-                  </button>
-                  <button
-                    onClick={() => handleStepDay(1)}
-                    aria-label="Agenda Hari Berikutnya"
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#18191C] hover:bg-stone-100 dark:hover:bg-[#222429] hover:border-stone-300 dark:hover:border-stone-700 hover:-translate-y-0.5 hover:shadow-xs text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200 transition-all duration-150 cursor-pointer active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F] group"
-                    title="Hari Berikutnya"
-                  >
-                    <span className="inline">Berikutnya</span>
-                    <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Dynamic Day Content with tactile horizontal slide transition */}
-              <div className={isScrollableMode ? 'flex flex-col relative overflow-x-clip' : 'flex-1 flex flex-col min-h-0 relative overflow-hidden'}>
-                <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
-                  <motion.div
-                    key={activeISO}
-                    custom={slideDirection}
-                    variants={scheduleSlideVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    className={isScrollableMode ? 'flex flex-col gap-3 w-full' : 'flex-1 flex flex-col gap-2.5 min-h-0 w-full'}
-                  >
-                    {/* Smart Notice if displayed date differs from WIB date */}
-                    {activeISO !== todayWIB.iso && !isManualDate && (
-                      <div className="px-3.5 py-2 rounded-xl bg-stone-100/90 dark:bg-[#18191C] border border-stone-200/80 dark:border-stone-800/80 text-stone-700 dark:text-stone-300 text-xs flex items-center gap-2 flex-shrink-0">
-                        <div className="flex items-center gap-2">
-                          <CalendarIcon className="w-4 h-4 text-emerald-800 dark:text-emerald-400 flex-shrink-0" />
-                          <span className="font-normal">
-                            {todayWIB.dayOfWeek === 0 || todayWIB.dayOfWeek === 6
-                              ? `Hari ini hari libur sekolah (${todayWIB.formattedDate}). Menampilkan agenda hari efektif sekolah terdekat: ${activeInfo.formattedDate}`
-                              : `Menampilkan agenda hari efektif sekolah terdekat: ${activeInfo.formattedDate}`}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 1. SITATIB Pengumuman Banner (Shown only when synced announcements exist) */}
-                    <SitatibSummaryBanner
-                      data={sitatibData}
-                      onOpenModal={openSitatibModal}
-                      onOpenAttachment={handleOpenSitatibAttachment}
-                    />
-
-                    {/* 2. SITATIB Class Activity Banner (Strictly separate from iCal) */}
-                    {activeSitatibActivities.length > 0 && (
-                      <SitatibActivityBanner
-                        activities={activeSitatibActivities}
-                        todayISO={todayWIB.iso}
-                        onOpenSitatibActivities={() => openSitatibModal('activities')}
-                      />
-                    )}
-
-                    {/* 3. Official SMA Putra Nirmala Website Agenda Banner */}
-                    {activeWebsiteAgenda.length > 0 && (
-                      <WebsiteAgendaBanner
-                        items={activeWebsiteAgenda}
-                        todayISO={todayWIB.iso}
-                      />
-                    )}
-
-                    {/* Event Notice Banner (All-day / Multi-day events from iCal) */}
-                    {activeEventNotices.length > 0 && (
-                      <EventNoticeBanner
-                        notices={activeEventNotices}
-                        onOpenAttachment={handleOpenAttachment}
-                        todayISO={todayWIB.iso}
-                      />
-                    )}
-
-                    {/* Penugasan Banner (Derived strictly from event DESCRIPTION in ical jadwal pelajaran) */}
-                    {activeTasks.length > 0 && (
-                      <TaskBanner
-                        tasks={activeTasks}
-                        onOpenAttachment={handleOpenAttachment}
-                      />
-                    )}
-
-                    {/* Schedule Blocks (MBG, Piket, Doa & Bacaan Injil, Jadwal Pelajaran) */}
-                    <ScheduleBlocks
-                      mbg={activeMbg}
-                      piket={activePiket}
-                      doa={activeDoa}
-                      pelajaran={activePelajaran}
-                      dowName={activeDow}
-                      iceBreaking={activeIceBreaking}
-                      onOpenAttachment={handleOpenAttachment}
-                      isoDate={activeISO}
-                      isToday={activeISO === todayWIB.iso}
-                      scrollableLayout={isScrollableMode}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </>
-          ) : (
-            /* Upcoming Deadlines Tab View */
-            <div className={isScrollableMode ? 'flex flex-col overflow-visible' : 'flex-1 flex flex-col min-h-0 overflow-y-auto pr-0.5'}>
-              <UpcomingDeadlinesTab
-                tasksByDate={dataStore.tasksByDate}
-                todayISO={todayWIB.iso}
-                currentTimeWIB={currentWIBTime}
-                onSelectDate={iso => {
-                  setSelectedISO(iso);
-                  handleSelectDate(iso);
-                }}
-                onOpenAttachment={handleOpenAttachment}
-                onSwitchToSchedule={() => setHeroActiveTab('schedule')}
-                darkMode={darkMode}
-              />
-            </div>
-          )}
-        </section>
-
-            {/* RIGHT: CALENDAR, BIRTHDAYS & SONG SCHEDULE (Col Span 4-5) */}
+            {/* RIGHT RAIL: CALENDAR & UNIFIED MUSIK & HIMNE SEKOLAH (Col Span 4-5) */}
             <aside
               className={`lg:col-span-5 xl:col-span-4 flex flex-col h-auto w-full ${
                 isScrollableMode
-                  ? 'justify-start gap-3 overflow-visible'
-                  : 'lg:h-full min-h-0 justify-between gap-2.5 overflow-visible lg:overflow-hidden'
+                  ? 'justify-start gap-3.5 overflow-visible'
+                  : 'lg:h-full min-h-0 justify-between gap-3 overflow-visible lg:overflow-hidden'
               }`}
             >
               <CalendarSection
@@ -1942,19 +1942,36 @@ export default function App() {
                 birthdaysToday={activeBirthdays}
               />
 
-              {/* Song Schedule Card */}
-              <SongScheduleList
-                currentDate={safeActiveDate}
-                darkMode={darkMode}
-                onToggleDarkMode={toggleDarkMode}
-                onOpenAllSongs={() => setIsAllSongsOpen(true)}
-              />
+              {/* Unified Editorial Music & Hymn Sheet */}
+              <section
+                aria-label="Musik dan Himne Sekolah"
+                className="bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] rounded-xl p-3.5 sm:p-4 flex flex-col transition-colors"
+              >
+                <div className="pb-2.5 mb-1 border-b border-[#DCE2EF] dark:border-[#252D40]">
+                  <h3 className="font-editorial font-bold text-base sm:text-lg text-[#0F1420] dark:text-[#F8FAFC] tracking-tight">
+                    Musik &amp; Himne Sekolah
+                  </h3>
+                </div>
 
-              {/* Mars Salib Suci Card (Distinct box below Lagu Wajib) */}
-              <MarsSalibSuciCard
-                darkMode={darkMode}
-                onToggleDarkMode={toggleDarkMode}
-              />
+                <div className="divide-y divide-[#DCE2EF] dark:divide-[#252D40]">
+                  <div className="py-1.5">
+                    <SongScheduleList
+                      embedded
+                      currentDate={safeActiveDate}
+                      darkMode={darkMode}
+                      onToggleDarkMode={toggleDarkMode}
+                      onOpenAllSongs={() => setIsAllSongsOpen(true)}
+                    />
+                  </div>
+                  <div className="pt-1.5">
+                    <MarsSalibSuciCard
+                      embedded
+                      darkMode={darkMode}
+                      onToggleDarkMode={toggleDarkMode}
+                    />
+                  </div>
+                </div>
+              </section>
             </aside>
           </main>
         )}

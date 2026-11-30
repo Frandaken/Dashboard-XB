@@ -34,7 +34,7 @@ function formatNoticeDateSpan(startDateStr: string, endDateStr: string): string 
   const [ey, em, ed] = endDateStr.split('-').map(Number);
 
   if (sy === ey && sm === em) {
-    return `${sd} – ${ed} ${MONTH_ID[sm - 1]} ${sy}`;
+    return `${sd}–${ed} ${MONTH_ID[sm - 1]} ${sy}`;
   }
   if (sy === ey) {
     return `${sd} ${MONTH_ID[sm - 1]} – ${ed} ${MONTH_ID[em - 1]} ${sy}`;
@@ -63,42 +63,33 @@ function getEventTheme(title: string) {
   const lower = title.toLowerCase();
   if (lower.includes('camp') || lower.includes('kemah') || lower.includes('ppta') || lower.includes('pramuka')) {
     return {
-      bg: 'bg-emerald-950/15 dark:bg-emerald-950/40',
-      border: 'border-emerald-600/40 dark:border-emerald-500/40',
-      badgeBg: 'bg-emerald-100/90 dark:bg-emerald-900/60',
-      badgeText: 'text-emerald-900 dark:text-emerald-200',
-      iconBox: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-stone-950',
-      accentText: 'text-emerald-800 dark:text-emerald-300'
+      bg: 'bg-[#EEF6F2] dark:bg-[#11241B]',
+      border: 'border-[#1E4335]/40 dark:border-[#6EE7B7]/40',
+      iconBox: 'bg-[#1E4335] text-white dark:bg-[#1B4A37] dark:text-[#A7F3D0]',
+      accentText: 'text-[#1E4335] dark:text-[#6EE7B7]'
     };
   }
   if (lower.includes('pjj') || lower.includes('daring') || lower.includes('online')) {
     return {
-      bg: 'bg-indigo-950/10 dark:bg-indigo-950/40',
-      border: 'border-indigo-500/35 dark:border-indigo-500/40',
-      badgeBg: 'bg-indigo-100/90 dark:bg-indigo-900/60',
-      badgeText: 'text-indigo-900 dark:text-indigo-200',
-      iconBox: 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-stone-950',
-      accentText: 'text-indigo-800 dark:text-indigo-300'
+      bg: 'bg-[#E8EDF9] dark:bg-[#1D2542]',
+      border: 'border-[#5969A4]/45 dark:border-[#8FA2E6]/45',
+      iconBox: 'bg-[#46558F] text-white dark:bg-[#5969A4] dark:text-white',
+      accentText: 'text-[#1C2754] dark:text-[#C9D6FF]'
     };
   }
   if (lower.includes('libur') || lower.includes('cuti')) {
     return {
-      bg: 'bg-amber-950/10 dark:bg-amber-950/35',
-      border: 'border-amber-500/35 dark:border-amber-500/40',
-      badgeBg: 'bg-amber-100/90 dark:bg-amber-900/60',
-      badgeText: 'text-amber-900 dark:text-amber-200',
-      iconBox: 'bg-amber-600 text-white dark:bg-amber-500 dark:text-stone-950',
-      accentText: 'text-amber-800 dark:text-amber-300'
+      bg: 'bg-[#FFF9E6] dark:bg-[#241B09]',
+      border: 'border-[#B45309]/45 dark:border-[#FBBF24]/45',
+      iconBox: 'bg-[#92400E] text-white dark:bg-[#B45309] dark:text-white',
+      accentText: 'text-[#92400E] dark:text-[#FDE68A]'
     };
   }
-  // Default blue/slate
   return {
-    bg: 'bg-sky-950/10 dark:bg-sky-950/35',
-    border: 'border-sky-500/35 dark:border-sky-500/40',
-    badgeBg: 'bg-sky-100/90 dark:bg-sky-900/60',
-    badgeText: 'text-sky-900 dark:text-sky-200',
-    iconBox: 'bg-sky-600 text-white dark:bg-sky-500 dark:text-stone-950',
-    accentText: 'text-sky-800 dark:text-sky-300'
+    bg: 'bg-[#EEF7FC] dark:bg-[#10202E]',
+    border: 'border-[#0369A1]/40 dark:border-[#38BDF8]/40',
+    iconBox: 'bg-[#075985] text-white dark:bg-[#0369A1] dark:text-white',
+    accentText: 'text-[#075985] dark:text-[#BAE6FD]'
   };
 }
 
@@ -111,7 +102,6 @@ export const EventNoticeBanner: React.FC<EventNoticeBannerProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const currentToday = todayISO || getWIBDateParts().iso;
-  // 1. jika acara sudah selesai, tidak usah tampilkan
   const activeNotices = (notices || []).filter(n => {
     if (n.endDate && n.endDate < currentToday) {
       return false;
@@ -132,106 +122,99 @@ export const EventNoticeBanner: React.FC<EventNoticeBannerProps> = ({
         return (
           <div
             key={notice.id}
-            className={`rounded-xl border p-3 sm:p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs shadow-2xs group ${theme.bg} ${theme.border}`}
+            className={`rounded-xl border p-3.5 transition-colors ${theme.bg} ${theme.border}`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center flex-shrink-0 shadow-xs transition-transform duration-200 group-hover:scale-105 ${theme.iconBox}`}
-                >
-                  <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className="flex items-start gap-3">
+              <div
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${theme.iconBox}`}
+              >
+                <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap text-xs font-semibold">
+                  <span className={theme.accentText}>
+                    Kegiatan kalender
+                  </span>
+                  <span className="text-[#3B4459] dark:text-[#C3CCDF] tabular-nums">
+                    {notice.isMultiDay
+                      ? `Hari ke-${notice.dayIndex} dari ${notice.totalDays}`
+                      : 'Sepanjang hari'}
+                  </span>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                      Pengumuman / Kegiatan
-                    </span>
+                <h3 className="font-editorial font-bold text-base sm:text-lg text-[#0F1420] dark:text-[#FFFFFF] tracking-tight leading-snug mt-0.5">
+                  {notice.title}
+                </h3>
 
-                    {notice.isMultiDay ? (
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 ${theme.badgeBg} ${theme.badgeText}`}
-                      >
-                        Hari ke-{notice.dayIndex} dari {notice.totalDays}
-                      </span>
-                    ) : (
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 ${theme.badgeBg} ${theme.badgeText}`}
-                      >
-                        Sepanjang Hari
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-editorial font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 tracking-tight leading-snug mt-0.5">
-                    {notice.title}
-                  </h3>
-
-                  <div className="flex items-center gap-3 flex-wrap mt-1 text-xs text-stone-600 dark:text-stone-400">
-                    {dateSpanStr && (
-                      <div className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 opacity-75" />
-                        <span>{dateSpanStr}</span>
-                      </div>
-                    )}
-
-                    {notice.location && (
-                      <div className="flex items-center gap-1 font-medium">
-                        <MapPin className="w-3.5 h-3.5 opacity-75" />
-                        <span className="truncate max-w-[200px] sm:max-w-[320px]">{notice.location}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Description / Notes */}
-                  {notice.description && (
-                    <div className="mt-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed bg-white/60 dark:bg-stone-900/40 p-2 sm:p-2.5 rounded-lg border border-black/5 dark:border-white/5">
-                      <div className={!isExpanded && !compact ? 'line-clamp-2' : ''}>
-                        <FormattedText content={notice.description} />
-                      </div>
-                      {notice.description.length > 120 && !compact && (
-                        <button
-                          type="button"
-                          onClick={() => setExpandedId(isExpanded ? null : notice.id)}
-                          className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5 transition-transform duration-150 active:scale-95"
-                        >
-                          {isExpanded ? (
-                            <>
-                              <span>Sembunyikan</span>
-                              <ChevronUp className="w-3 h-3" />
-                            </>
-                          ) : (
-                            <>
-                              <span>Selengkapnya</span>
-                              <ChevronDown className="w-3 h-3" />
-                            </>
-                          )}
-                        </button>
-                      )}
+                <div className="flex items-center gap-3 flex-wrap mt-1 text-xs sm:text-[13px] font-medium text-[#3B4459] dark:text-[#C3CCDF]">
+                  {dateSpanStr && (
+                    <div className="flex items-center gap-1.5 tabular-nums">
+                      <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>{dateSpanStr}</span>
                     </div>
                   )}
 
-                  {/* Attachment if present */}
-                  {notice.attachment && (
-                    <div className="mt-2">
+                  {notice.location && (
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate max-w-[220px] sm:max-w-[340px]">{notice.location}</span>
+                    </div>
+                  )}
+                </div>
+
+                {notice.description && (
+                  <div className="mt-2 text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC] leading-relaxed bg-white/85 dark:bg-[#161B27]/85 p-2.5 rounded-lg border border-[#CBD3E4]/80 dark:border-[#2E374E]">
+                    <div className={!isExpanded && !compact ? 'line-clamp-2' : ''}>
+                      <FormattedText content={notice.description} />
+                    </div>
+                    {notice.description.length > 120 && !compact && (
                       <button
                         type="button"
-                        onClick={() => {
-                          if (onOpenAttachment) {
-                            onOpenAttachment(notice.attachment!, notice.title);
-                          } else {
-                            window.open(notice.attachment!.url, '_blank');
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 transition-all duration-150 hover:scale-[1.02] active:scale-95 shadow-2xs cursor-pointer"
+                        onClick={() => setExpandedId(isExpanded ? null : notice.id)}
+                        className="mt-1 text-xs font-bold text-[#46558F] dark:text-[#9FB0EC] hover:underline flex items-center gap-0.5 cursor-pointer"
                       >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>{notice.attachment.filename || 'Buka Lampiran'}</span>
-                        <ExternalLink className="w-3 h-3 opacity-60" />
+                        {isExpanded ? (
+                          <>
+                            <span>Sembunyikan</span>
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </>
+                        ) : (
+                          <>
+                            <span>Selengkapnya</span>
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </>
+                        )}
                       </button>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
+
+                {notice.attachment && (
+                  <div className="mt-2">
+                    {onOpenAttachment ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenAttachment(notice.attachment!, notice.title)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] hover:border-[#5969A4] text-[#0F1420] dark:text-[#F8FAFC] transition-colors cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#46558F] dark:text-[#9FB0EC]" />
+                        <span>{notice.attachment.filename || 'Buka lampiran'}</span>
+                      </button>
+                    ) : (
+                      <a
+                        href={notice.attachment.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] text-[#0F1420] dark:text-[#F8FAFC] transition-colors"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#46558F] dark:text-[#9FB0EC]" />
+                        <span>{notice.attachment.filename || 'Buka lampiran'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

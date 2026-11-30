@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Music, BookOpen, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronRight } from 'lucide-react';
 import { MONTH_ID } from '../constants/demoData';
 import { getWeekOfMonth, MONTHLY_SONG_SCHEDULE } from '../constants/songSchedule';
 import { SongLyricsModal } from './SongLyricsModal';
@@ -13,25 +13,25 @@ interface SongScheduleListProps {
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
   onOpenAllSongs?: () => void;
+  embedded?: boolean;
 }
 
 export const SongScheduleList: React.FC<SongScheduleListProps> = ({
   currentDate,
   darkMode,
   onToggleDarkMode,
-  onOpenAllSongs
+  onOpenAllSongs,
+  embedded = false
 }) => {
   const [showLyrics, setShowLyrics] = useState(false);
   const [showAllSongsLocal, setShowAllSongsLocal] = useState(false);
 
-  // Compute active week for this week's song based on current active/today date
   const dateToUse = currentDate || new Date();
   const year = dateToUse.getFullYear();
   const month = dateToUse.getMonth();
   const day = dateToUse.getDate();
   const week = getWeekOfMonth(year, month, day);
 
-  // Read fixed song data
   const rawSong = MONTHLY_SONG_SCHEDULE[month]?.[week];
   const songTitle = typeof rawSong === 'string' ? rawSong.trim() : '';
   const isBlank = !songTitle || songTitle === '-' || songTitle.toLowerCase() === 'blank';
@@ -44,48 +44,30 @@ export const SongScheduleList: React.FC<SongScheduleListProps> = ({
     }
   };
 
-  return (
-    <div
-      id="song-schedule-card"
-      className="bg-white dark:bg-[#18191C] border border-stone-200/80 dark:border-stone-800/80 rounded-xl p-3 sm:p-3.5 mt-2 flex flex-col gap-2.5 transition-colors"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-stone-800/60">
-        <h3 className="font-editorial font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 tracking-tight">
-          Lagu Wajib Minggu Ini
-        </h3>
-        <span className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/70 px-2.5 py-0.5 rounded-md border border-stone-200/60 dark:border-stone-700/50">
-          Minggu ke-{week} • {MONTH_ID[month]} {year}
-        </span>
-      </div>
-
-      {/* Main Single Song Item or Link to Koleksi Lagu when Blank */}
+  const innerContent = (
+    <>
       {isBlank ? (
         <button
           type="button"
           onClick={handleOpenAllSongs}
-          className="w-full text-left p-3 sm:p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#18191C] hover:bg-stone-50 dark:hover:bg-[#1E2024] hover:border-emerald-600/40 dark:hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-xs transition-all duration-200 group cursor-pointer flex items-center justify-between gap-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F]"
+          className="w-full text-left py-2.5 px-1 rounded-lg hover:bg-[#F4F6FA] dark:hover:bg-[#1D2333] transition-colors duration-150 cursor-pointer flex items-center justify-between gap-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-[#13281E] text-emerald-800 dark:text-emerald-300 border border-emerald-600/20 dark:border-emerald-500/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
-              <Music className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors block leading-tight">
-                Koleksi Lagu Wajib
-              </span>
-              <p className="text-xs text-stone-500 dark:text-stone-400 font-normal mt-0.5">
-                Minggu ke-{week} kosong • Klik untuk melihat koleksi lengkap lagu
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF]">
+              Lagu Wajib, Minggu ke-{week} {MONTH_ID[month]} {year}
+            </p>
+            <p className="text-sm sm:text-base font-bold text-[#0F1420] dark:text-[#F8FAFC] leading-snug mt-0.5">
+              Koleksi Lagu Wajib
+            </p>
+            <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] mt-0.5">
+              Belum ada jadwal pekan ini, buka daftar lagu lengkap
+            </p>
           </div>
-          <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-transform duration-200 group-hover:translate-x-1 flex-shrink-0" />
+          <ChevronRight className="w-4 h-4 text-[#46558F] dark:text-[#9FB0EC] flex-shrink-0" />
         </button>
       ) : (
         <div
-          onClick={() => {
-            if (!isBlank) setShowLyrics(true);
-          }}
+          onClick={() => setShowLyrics(true)}
           role="button"
           tabIndex={0}
           aria-label={`Buka lirik lagu ${songTitle}`}
@@ -95,40 +77,32 @@ export const SongScheduleList: React.FC<SongScheduleListProps> = ({
               setShowLyrics(true);
             }
           }}
-          className="p-3 sm:p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all duration-200 bg-stone-50/80 dark:bg-[#141518] hover:bg-stone-100 dark:hover:bg-[#1E2025] hover:-translate-y-0.5 hover:shadow-xs border-stone-200/80 dark:border-stone-800/80 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 cursor-pointer group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F]"
+          className="py-2 px-1 -mx-1 rounded-lg hover:bg-[#F4F6FA] dark:hover:bg-[#1D2333] transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="text-xs sm:text-sm font-mono font-bold px-2.5 py-1 rounded-md bg-stone-200/90 dark:bg-stone-800 text-stone-800 dark:text-stone-200 flex-shrink-0 group-hover:scale-105 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950/80 transition-all duration-200">
-              M{week}
-            </span>
-            <div className="min-w-0">
-              <span className="text-xs text-stone-500 dark:text-stone-400 block leading-tight font-medium">
-                Lagu Wajib
-              </span>
-              <span className="text-sm sm:text-base font-bold truncate block leading-snug mt-0.5 text-stone-900 dark:text-stone-100 group-hover:text-emerald-900 dark:group-hover:text-emerald-300 transition-colors">
-                {songTitle}
-              </span>
-            </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF] tabular-nums">
+              Lagu Wajib, Minggu ke-{week} {MONTH_ID[month]} {year}
+            </p>
+            <p className="text-base sm:text-[17px] font-bold text-[#0F1420] dark:text-[#FFFFFF] leading-snug mt-0.5 truncate">
+              {songTitle}
+            </p>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation();
-                setShowLyrics(true);
-              }}
-              aria-label={`Lihat teks lirik lagu ${songTitle}`}
-              className="text-xs font-semibold text-emerald-900 dark:text-emerald-300 bg-emerald-50/80 dark:bg-[#13281E] hover:bg-emerald-100/90 dark:hover:bg-[#1A382B] hover:scale-105 active:scale-95 px-2.5 py-1 rounded-md border border-emerald-600/20 dark:border-emerald-500/30 flex items-center gap-1.5 transition-all duration-150 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F]"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Lirik</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              setShowLyrics(true);
+            }}
+            aria-label={`Lihat teks lirik lagu ${songTitle}`}
+            className="text-xs font-semibold text-[#1C2754] dark:text-[#E8EEFF] bg-[#E8EDF9] dark:bg-[#222B4A] hover:bg-[#DCE4F7] dark:hover:bg-[#2B375E] px-3 py-1.5 rounded-lg border border-[#5969A4]/40 dark:border-[#8FA2E6]/40 flex items-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Lirik</span>
+          </button>
         </div>
       )}
 
-      {/* Lyrics Modal for Specific Song */}
       {!isBlank && showLyrics && (
         <SongLyricsModal
           isOpen={showLyrics}
@@ -140,7 +114,6 @@ export const SongScheduleList: React.FC<SongScheduleListProps> = ({
         />
       )}
 
-      {/* Fallback All Songs Modal if opened locally */}
       {isBlank && showAllSongsLocal && (
         <AllSongsModal
           isOpen={showAllSongsLocal}
@@ -149,6 +122,24 @@ export const SongScheduleList: React.FC<SongScheduleListProps> = ({
           onToggleDarkMode={onToggleDarkMode}
         />
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div id="song-schedule-card">{innerContent}</div>;
+  }
+
+  return (
+    <div
+      id="song-schedule-card"
+      className="bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] rounded-xl p-3.5 sm:p-4 flex flex-col gap-2 transition-colors"
+    >
+      <div className="pb-2 border-b border-[#DCE2EF] dark:border-[#252D40]">
+        <h3 className="font-editorial font-bold text-base sm:text-lg text-[#0F1420] dark:text-[#F8FAFC] tracking-tight">
+          Lagu Wajib Minggu Ini
+        </h3>
+      </div>
+      {innerContent}
     </div>
   );
 };

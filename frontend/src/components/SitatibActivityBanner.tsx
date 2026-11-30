@@ -42,9 +42,9 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
   return (
     <section
       aria-label="Jadwal Kegiatan Kelas SITATIB"
-      className="w-full rounded-xl border border-violet-200/80 dark:border-violet-900/60 bg-white dark:bg-[#18191C] flex-shrink-0 overflow-hidden animate-fade-in"
+      className="w-full rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] flex-shrink-0 overflow-hidden animate-fade-in"
     >
-      {/* Collapsible header strip explicitly labeled SITATIB (separate from iCal) */}
+      {/* Collapsible bulletin header strip (Sentence case, no middle-dots) */}
       <div
         role="button"
         tabIndex={0}
@@ -57,22 +57,22 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
             toggleCollapsed();
           }
         }}
-        className={`px-3.5 py-2 ${
-          isCollapsed ? '' : 'border-b border-violet-200/70 dark:border-violet-900/50'
-        } bg-violet-50/70 dark:bg-[#191524] hover:bg-violet-100/60 dark:hover:bg-[#211B30] transition-colors flex items-center justify-between gap-2 cursor-pointer select-none`}
+        className={`px-3.5 py-2.5 ${
+          isCollapsed ? '' : 'border-b border-[#DCE2EF] dark:border-[#252D40]'
+        } bg-[#F3EFFC] dark:bg-[#1E1930] hover:bg-[#EAE3FA] dark:hover:bg-[#26203C] transition-colors flex items-center justify-between gap-2 cursor-pointer select-none`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <CalendarDays className="w-4 h-4 text-violet-700 dark:text-violet-400 flex-shrink-0" />
-          <span className="text-xs font-bold uppercase tracking-wider text-violet-950 dark:text-violet-200 truncate">
-            Kegiatan Kelas · SITATIB
+          <CalendarDays className="w-4 h-4 text-[#5B21B6] dark:text-[#DDD6FE] flex-shrink-0" />
+          <span className="text-xs sm:text-sm font-bold text-[#2E1065] dark:text-[#F5F3FF] truncate">
+            Kegiatan kelas SITATIB
           </span>
           {isCollapsed && (
-            <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-300 tabular-nums whitespace-nowrap">
+            <span className="text-xs font-bold text-[#5B21B6] dark:text-[#DDD6FE] tabular-nums whitespace-nowrap">
               ({activities.length})
             </span>
           )}
-          <span className="hidden sm:inline text-[11px] font-medium text-violet-700/80 dark:text-violet-300/80 whitespace-nowrap">
-            · Terpisah dari iCal
+          <span className="hidden sm:inline text-xs font-medium text-[#5B21B6] dark:text-[#C4B5FD] whitespace-nowrap">
+            Terpisah dari iCal
           </span>
         </div>
 
@@ -84,14 +84,14 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
                 e.stopPropagation();
                 onOpenSitatibActivities();
               }}
-              className="text-xs font-semibold text-violet-800 dark:text-violet-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer px-1.5 py-0.5 rounded"
+              className="text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE] hover:underline whitespace-nowrap shrink-0 cursor-pointer px-2 py-0.5 rounded"
             >
-              Semua Kegiatan
+              Semua kegiatan
             </button>
           )}
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-violet-700 dark:text-violet-300 hover:bg-violet-200/50 dark:hover:bg-violet-900/40 transition-colors"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-[#4C1D95] dark:text-[#DDD6FE]"
             title={isCollapsed ? 'Tampilkan Kegiatan SITATIB' : 'Sembunyikan Kegiatan SITATIB'}
           >
             <ChevronDown
@@ -109,7 +109,7 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="divide-y divide-stone-200/70 dark:divide-stone-800/70">
+          <div className="divide-y divide-[#DCE2EF] dark:divide-[#252D40]">
             {activities.map(act => {
               const isExpanded = expandedId === act.id;
               const isPast = Boolean(act.isPast || (todayISO && act.endDate < todayISO));
@@ -117,39 +117,37 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
               const isLongDesc = Boolean(act.description && act.description.length > 140);
 
               return (
-                <article key={act.id} className="p-3 sm:p-3.5 space-y-1.5">
+                <article key={act.id} className="p-3.5 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-medium text-stone-500 dark:text-stone-400">
-                        <span className="font-semibold text-violet-700 dark:text-violet-400">
-                          Sumber: SITATIB
+                      <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap text-xs font-medium text-[#3B4459] dark:text-[#C3CCDF]">
+                        <span className="font-bold text-[#5B21B6] dark:text-[#DDD6FE]">
+                          SITATIB
                         </span>
-                        {act.className && (
-                          <span>· {act.className}</span>
-                        )}
-                        <span className="font-mono tabular-nums">· {act.dateLabel}</span>
+                        {act.className && <span>{act.className}</span>}
+                        <span className="tabular-nums font-semibold">{act.dateLabel}</span>
                         {isPast && (
-                          <span className="text-stone-500 dark:text-stone-400 font-semibold">
-                            · Sudah Berlalu
+                          <span className="font-semibold text-[#3B4459] dark:text-[#C3CCDF]">
+                            Sudah berlalu
                           </span>
                         )}
                       </div>
 
-                      <h3 className="font-editorial font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 leading-snug">
+                      <h3 className="font-editorial font-bold text-base sm:text-lg text-[#0F1420] dark:text-[#FFFFFF] leading-snug">
                         {act.title}
                       </h3>
 
                       {(act.timeLabel || act.organizer) && (
-                        <div className="flex items-center gap-3 flex-wrap text-xs text-stone-600 dark:text-stone-400 pt-0.5">
+                        <div className="flex items-center gap-3 flex-wrap text-xs sm:text-[13px] text-[#3B4459] dark:text-[#C3CCDF] pt-0.5">
                           {act.timeLabel && (
-                            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-violet-800 dark:text-violet-300 font-semibold">
-                              <Clock className="w-3.5 h-3.5 opacity-80" />
+                            <span className="inline-flex items-center gap-1 tabular-nums text-[#4C1D95] dark:text-[#DDD6FE] font-bold">
+                              <Clock className="w-3.5 h-3.5" />
                               <span>{act.timeLabel}</span>
                             </span>
                           )}
                           {act.organizer && (
-                            <span className="inline-flex items-center gap-1">
-                              <User className="w-3.5 h-3.5 opacity-75" />
+                            <span className="inline-flex items-center gap-1 font-medium">
+                              <User className="w-3.5 h-3.5" />
                               <span>{act.organizer}</span>
                             </span>
                           )}
@@ -164,16 +162,16 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
                         rel="noopener noreferrer"
                         tabIndex={isCollapsed ? -1 : 0}
                         title="Buka entri di Portal SITATIB"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#1E1F23] hover:bg-stone-50 dark:hover:bg-[#25272C] text-[11px] font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap shrink-0 transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] text-xs font-semibold text-[#0F1420] dark:text-[#F8FAFC] whitespace-nowrap shrink-0 transition-colors"
                       >
                         <span>SITATIB</span>
-                        <ExternalLink className="w-3 h-3 opacity-70" />
+                        <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
                   </div>
 
                   {hasDesc && (
-                    <div className="mt-1.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed bg-stone-50/80 dark:bg-[#141519] px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-800/70">
+                    <div className="mt-1.5 text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC] leading-relaxed bg-[#F4F6FA] dark:bg-[#1D2333] px-3 py-2 rounded-lg border border-[#DCE2EF] dark:border-[#252D40]">
                       <div className={!isExpanded && isLongDesc ? 'line-clamp-3' : ''}>
                         <FormattedText content={act.description!} />
                       </div>
@@ -182,17 +180,17 @@ export const SitatibActivityBanner: React.FC<SitatibActivityBannerProps> = ({
                           type="button"
                           tabIndex={isCollapsed ? -1 : 0}
                           onClick={() => setExpandedId(isExpanded ? null : act.id)}
-                          className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-400 hover:underline cursor-pointer"
+                          className="mt-1 inline-flex items-center gap-0.5 text-xs font-bold text-[#5B21B6] dark:text-[#DDD6FE] hover:underline cursor-pointer"
                         >
                           {isExpanded ? (
                             <>
                               <span>Ringkas</span>
-                              <ChevronUp className="w-3 h-3" />
+                              <ChevronUp className="w-3.5 h-3.5" />
                             </>
                           ) : (
                             <>
                               <span>Selengkapnya</span>
-                              <ChevronDown className="w-3 h-3" />
+                              <ChevronDown className="w-3.5 h-3.5" />
                             </>
                           )}
                         </button>

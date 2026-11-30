@@ -20,7 +20,6 @@ export const SongLyricsModal: React.FC<SongLyricsModalProps> = ({
   darkMode,
   onToggleDarkMode
 }) => {
-  // Real-time tracking of app theme (Light mode / OLED black)
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof darkMode === 'boolean') return darkMode;
     if (typeof document !== 'undefined') {
@@ -60,7 +59,7 @@ export const SongLyricsModal: React.FC<SongLyricsModalProps> = ({
   const songData = SONG_LYRICS_DB[songTitle] || {
     title: songTitle,
     composer: '-',
-    lyrics: ['(Lirik lengkap dapat dinyanyikan bersama saat apel/pagi hari)']
+    lyrics: ['(Lirik lengkap dapat dinyanyikan bersama saat apel pagi)']
   };
 
   const verses = useMemo(() => {
@@ -74,83 +73,92 @@ export const SongLyricsModal: React.FC<SongLyricsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="song-lyrics-title"
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 modal-backdrop-tint transition-colors duration-200 animate-in fade-in duration-150"
-      style={{
-        backgroundColor: isDark ? 'rgba(0, 0, 0, 0.75)' : 'rgba(0, 0, 0, 0.25)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)'
-      }}
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 modal-backdrop-tint animate-fade-in"
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-[#18191C] text-stone-900 dark:text-stone-100 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-[#161B27] text-[#0F1420] dark:text-[#F8FAFC] rounded-2xl border border-[#CBD3E4] dark:border-[#2E374E] shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800/80 bg-stone-50/70 dark:bg-[#141518] flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#122A1E] text-emerald-800 dark:text-emerald-300 border border-emerald-600/25 flex items-center justify-center shadow-xs">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] flex-shrink-0">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-lg bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#C3CEE9] dark:border-[#39487A] flex items-center justify-center flex-shrink-0 mt-0.5">
               <Music className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2
                 id="song-lyrics-title"
-                className="font-editorial font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 leading-tight"
+                className="font-editorial font-bold text-lg sm:text-xl text-[#0F1420] dark:text-white leading-tight"
               >
                 {songData.title}
               </h2>
-              <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mt-0.5 font-normal flex-wrap">
-                <span className="flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-stone-400 dark:text-stone-500" />
-                  <span>Ciptaan: <strong className="font-semibold text-stone-700 dark:text-stone-300">{songData.composer}</strong></span>
+              <div className="flex items-center gap-2 text-xs text-[#3B4459] dark:text-[#C3CCDF] mt-1 flex-wrap">
+                <span className="inline-flex items-center gap-1">
+                  <User className="w-3.5 h-3.5 text-[#46558F] dark:text-[#9FB0EC]" />
+                  <span>
+                    Ciptaan{' '}
+                    <strong className="font-semibold text-[#0F1420] dark:text-[#F8FAFC]">
+                      {songData.composer}
+                    </strong>
+                  </span>
                 </span>
                 {weekNumber && (
-                  <span className="text-stone-400 dark:text-stone-500">• Minggu ke-{weekNumber}</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border border-[#BBD8C9] dark:border-[#24523E] font-semibold tabular-nums">
+                    Minggu ke-{weekNumber}
+                  </span>
                 )}
-                <span className="text-stone-300 dark:text-stone-700 hidden sm:inline">•</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-medium hidden sm:inline">
-                  SMA Putra Nirmala
-                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             {onToggleDarkMode && (
               <button
                 type="button"
                 onClick={onToggleDarkMode}
                 aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
                 title={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
-                className="w-8 h-8 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#1E1F23] hover:bg-stone-100 dark:hover:bg-[#25272C] flex items-center justify-center text-stone-700 dark:text-stone-300 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F]"
+                className="w-9 h-9 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] flex items-center justify-center text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer"
               >
                 {isDark ? (
                   <Sun className="w-4 h-4 text-amber-300" />
                 ) : (
-                  <Moon className="w-4 h-4 text-stone-700" />
+                  <Moon className="w-4 h-4 text-[#1C2754]" />
                 )}
               </button>
             )}
 
             <button
+              type="button"
               onClick={onClose}
               aria-label="Tutup Lirik Lagu"
-              className="w-8 h-8 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#1E1F23] hover:bg-stone-100 dark:hover:bg-[#25272C] flex items-center justify-center text-stone-700 dark:text-stone-200 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700"
+              className="w-9 h-9 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] flex items-center justify-center text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Lyrics body with touch scroll */}
-        <div className="p-4 sm:p-5 overflow-y-auto text-center flex-1">
-          <div className="bg-stone-50/50 dark:bg-[#141518]/70 border border-stone-200/80 dark:border-stone-800/80 rounded-xl p-5 sm:p-6 shadow-2xs">
+        {/* High-Contrast Italic Serif Lyrics Reading Surface */}
+        <div className="px-5 py-6 sm:px-8 sm:py-7 overflow-y-auto text-center flex-1 bg-white dark:bg-[#161B27]">
+          <div className="max-w-[54ch] mx-auto">
             {verses.map((verse, vIdx) => (
-              <div key={vIdx} className={`font-serif text-sm sm:text-base text-stone-900 dark:text-stone-100 ${vIdx > 0 ? "mt-4 pt-1" : ""}`}>
+              <div
+                key={vIdx}
+                className={
+                  vIdx > 0
+                    ? 'mt-6 pt-5 border-t border-[#DCE2EF] dark:border-[#252D40]'
+                    : ''
+                }
+              >
                 {verse.map((line, lIdx) =>
                   line === '' ? (
-                    <div key={lIdx} className="h-2.5" />
+                    <div key={lIdx} className="h-3" />
                   ) : (
-                    <p key={lIdx} className="italic font-normal tracking-wide leading-relaxed">
+                    <p
+                      key={lIdx}
+                      className="font-editorial italic font-medium text-base sm:text-lg md:text-[1.1875rem] text-[#0F1420] dark:text-white leading-[1.85]"
+                    >
                       {line}
                     </p>
                   )
@@ -161,10 +169,14 @@ export const SongLyricsModal: React.FC<SongLyricsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-stone-200/80 dark:border-stone-800/80 bg-stone-50/70 dark:bg-[#141518] flex justify-end flex-shrink-0">
+        <div className="px-5 py-3 border-t border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] flex items-center justify-between gap-3 flex-shrink-0">
+          <span className="text-xs font-medium text-[#3B4459] dark:text-[#C3CCDF]">
+            SMA Putra Nirmala
+          </span>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 text-xs font-semibold transition cursor-pointer shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stone-600"
+            className="px-4 py-2 rounded-lg bg-[#46558F] hover:bg-[#3A477A] dark:bg-[#5969A4] dark:hover:bg-[#6A7BB8] text-white text-xs font-semibold transition-micro cursor-pointer"
           >
             Tutup
           </button>

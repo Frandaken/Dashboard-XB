@@ -29,8 +29,6 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
     [data?.announcements]
   );
 
-  // Only show the dashboard banner strip when there are real announcements from SITATIB.
-  // Users can still access rules, sync status, and portal config anytime via Hamburger Menu.
   if (!data || sortedAnnouncements.length === 0) {
     return null;
   }
@@ -54,9 +52,9 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
   return (
     <section
       aria-label="Pengumuman SITATIB Terbaru"
-      className="w-full rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#18191C] flex-shrink-0 overflow-hidden animate-fade-in"
+      className="w-full rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] flex-shrink-0 overflow-hidden animate-fade-in"
     >
-      {/* Collapsible header strip */}
+      {/* Collapsible bulletin header strip (Sentence case, no middle-dots) */}
       <div
         role="button"
         tabIndex={0}
@@ -70,22 +68,22 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
           }
         }}
         className={`px-3.5 py-2.5 ${
-          isCollapsed ? '' : 'border-b border-stone-200/70 dark:border-stone-800/70'
-        } flex items-center justify-between gap-3 bg-stone-50/70 dark:bg-[#151619] hover:bg-stone-100/70 dark:hover:bg-[#1B1D22] transition-colors cursor-pointer select-none`}
+          isCollapsed ? '' : 'border-b border-[#DCE2EF] dark:border-[#252D40]'
+        } flex items-center justify-between gap-3 bg-[#ECEFF6] dark:bg-[#1C2232] hover:bg-[#E4E9F4] dark:hover:bg-[#232B3F] transition-colors cursor-pointer select-none`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Bell className="w-4 h-4 text-[#1E3A2F] dark:text-emerald-400 flex-shrink-0" />
-          <span className="text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200 truncate">
+          <Bell className="w-4 h-4 text-[#46558F] dark:text-[#9FB0EC] flex-shrink-0" />
+          <span className="text-xs sm:text-sm font-bold text-[#0F1420] dark:text-[#F8FAFC] truncate">
             Pengumuman SITATIB
           </span>
           {isCollapsed && (
-            <span className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
+            <span className="text-xs font-bold text-[#3B4459] dark:text-[#C3CCDF] tabular-nums whitespace-nowrap">
               ({sortedAnnouncements.length})
             </span>
           )}
           {data.academicYearLabel && (
-            <span className="hidden sm:inline text-[11px] font-medium text-stone-500 dark:text-stone-400 whitespace-nowrap">
-              · {data.academicYearLabel}
+            <span className="hidden sm:inline text-xs font-medium text-[#3B4459] dark:text-[#C3CCDF] whitespace-nowrap">
+              {data.academicYearLabel}
             </span>
           )}
         </div>
@@ -98,10 +96,10 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
                 e.stopPropagation();
                 onOpenModal('activities');
               }}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-violet-800 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-[#5B21B6] dark:text-[#DDD6FE] hover:bg-white/70 dark:hover:bg-[#2B3349] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <CalendarDays className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-              <span>Kegiatan ({activitiesCount})</span>
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span className="tabular-nums">Kegiatan ({activitiesCount})</span>
             </button>
           )}
           {rulesCount > 0 && (
@@ -111,10 +109,10 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
                 e.stopPropagation();
                 onOpenModal('rules');
               }}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-[#222429] transition whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF] hover:bg-white/70 dark:hover:bg-[#2B3349] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Scale className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
-              <span>Tata Tertib ({rulesCount})</span>
+              <Scale className="w-3.5 h-3.5" />
+              <span className="tabular-nums">Tata Tertib ({rulesCount})</span>
             </button>
           )}
           <button
@@ -123,14 +121,14 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
               e.stopPropagation();
               onOpenModal('announcements');
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-[#1E3A2F] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-[#122A1E] transition whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold text-[#1C2754] dark:text-[#C9D6FF] hover:bg-white/80 dark:hover:bg-[#2B3349] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span>Lihat Semua ({data.announcements.length})</span>
+            <span className="tabular-nums">Lihat semua ({data.announcements.length})</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-[#25272C] transition-colors"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-[#3B4459] dark:text-[#C3CCDF]"
             title={isCollapsed ? 'Tampilkan Pengumuman SITATIB' : 'Sembunyikan Pengumuman SITATIB'}
           >
             <ChevronDown
@@ -148,7 +146,7 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="divide-y divide-stone-200/70 dark:divide-stone-800/70">
+          <div className="divide-y divide-[#DCE2EF] dark:divide-[#252D40]">
             {topAnnouncements.map(item => {
               const attachments = item.attachments || [];
               const primaryAtt = attachments.find(a => a.kind === 'pdf') || attachments[0];
@@ -164,18 +162,18 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
                       onOpenModal('announcements');
                     }
                   }}
-                  className="w-full text-left px-3.5 py-2.5 hover:bg-stone-50 dark:hover:bg-[#1E2025] transition flex items-start justify-between gap-3 cursor-pointer"
+                  className="w-full text-left px-3.5 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-[#1D2333] transition-colors flex items-start justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-medium flex-wrap">
+                    <div className="flex items-center gap-x-2.5 gap-y-0.5 text-xs text-[#3B4459] dark:text-[#C3CCDF] font-medium flex-wrap">
                       {item.isPinned && (
-                        <span className="font-semibold text-amber-700 dark:text-amber-300">
-                          Disematkan ·
+                        <span className="font-bold text-[#92400E] dark:text-[#FDE68A]">
+                          Disematkan
                         </span>
                       )}
                       <span>{item.category || 'Informasi Sekolah'}</span>
                       {item.publishedAt && (
-                        <span className="font-mono tabular-nums">· {item.publishedAt}</span>
+                        <span className="tabular-nums font-semibold">{item.publishedAt}</span>
                       )}
                       {primaryAtt && onOpenAttachment && (
                         <button
@@ -185,29 +183,29 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
                             e.stopPropagation();
                             onOpenAttachment(primaryAtt, item.title);
                           }}
-                          className="inline-flex items-center gap-1 text-[#1E3A2F] dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#46558F] dark:text-[#9FB0EC] font-bold hover:underline cursor-pointer"
                         >
                           <Paperclip className="w-3 h-3" />
                           <span>
                             {attachments.length > 1
-                              ? `${attachments.length} Lampiran/Tautan`
+                              ? `${attachments.length} lampiran`
                               : primaryAtt.kind === 'pdf'
                               ? 'Lihat PDF'
-                              : 'Lihat Lampiran'}
+                              : 'Lihat lampiran'}
                           </span>
                         </button>
                       )}
                     </div>
-                    <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 leading-snug mt-0.5 line-clamp-1">
+                    <p className="text-sm sm:text-[15px] font-bold text-[#0F1420] dark:text-[#FFFFFF] leading-snug mt-0.5 line-clamp-1">
                       {item.title}
                     </p>
                     {item.content && (
-                      <p className="text-xs text-stone-600 dark:text-stone-400 line-clamp-1 mt-0.5">
+                      <p className="text-xs sm:text-[13px] text-[#3B4459] dark:text-[#C3CCDF] line-clamp-1 mt-0.5">
                         {item.content}
                       </p>
                     )}
                   </div>
-                  <ChevronRight className="w-4 h-4 text-stone-400 self-center flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#3B4459] dark:text-[#C3CCDF] self-center flex-shrink-0" />
                 </div>
               );
             })}
