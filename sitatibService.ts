@@ -270,11 +270,16 @@ function extractRulesFromHtml(html: string): SitatibRuleItem[] {
   return rules.slice(0, 300);
 }
 
-function isIgnoredAnnouncementTitle(title: string): boolean {
-  const normalized = (title || '').trim().toLowerCase();
+function isIgnoredAnnouncementTitle(title: string, content?: string): boolean {
+  const normalizedTitle = (title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const normalizedContent = (content || '').replace(/\s+/g, ' ').trim().toLowerCase();
   return (
-    normalized === 'materi baru di ruang kelas' ||
-    normalized === 'tugas baru di ruang kelas'
+    normalizedTitle === 'materi baru di ruang kelas' ||
+    normalizedTitle === 'tugas baru di ruang kelas' ||
+    normalizedTitle.includes('penghargaan baru dicatat') ||
+    normalizedTitle.includes('pelanggaran baru dicatat') ||
+    normalizedContent.includes('penghargaan baru dicatat') ||
+    normalizedContent.includes('pelanggaran baru dicatat')
   );
 }
 
@@ -304,7 +309,7 @@ function extractAnnouncementsFromHtml(html: string, sourceUrl?: string): Sitatib
       );
     }
 
-    if (!title || !content || isLikelyPersonalRecord(fullText)) continue;
+    if (!title || !content || isLikelyPersonalRecord(fullText) || isIgnoredAnnouncementTitle(title, content)) continue;
 
     const tags: string[] = [];
     if (/pdf terlampir/i.test(fullText)) tags.push('PDF terlampir');
@@ -344,7 +349,7 @@ function extractAnnouncementsFromHtml(html: string, sourceUrl?: string): Sitatib
     const title = sanitizeText(stripTags(titleMatch ? titleMatch[1] : 'Notifikasi SITATIB'));
     const content = sanitizeText(stripTags(pMatch ? pMatch[1] : ''));
 
-    if (!title || !content || isIgnoredAnnouncementTitle(title)) continue;
+    if (!title || !content || isIgnoredAnnouncementTitle(title, content)) continue;
 
     const dateMatch = fullText.match(/(\d{1,2}\s+[A-Za-z]+\s+\d{4}(?:\s+\d{2}:\d{2})?|\d{4}-\d{2}-\d{2})/);
     const key = `${title.toLowerCase()}::${content.slice(0, 60).toLowerCase()}`;
@@ -1706,7 +1711,7 @@ export class SitatibService {
       const dedupedAnnouncements: SitatibAnnouncement[] = [];
       const seenAnn = new Set<string>();
       for (const item of allAnnouncements) {
-        if (isIgnoredAnnouncementTitle(item.title)) continue;
+        if (isIgnoredAnnouncementTitle(item.title, item.content)) continue;
         const key = `${item.title.toLowerCase()}::${item.content.slice(0, 60).toLowerCase()}`;
         if (!seenAnn.has(key) && item.content) {
           seenAnn.add(key);

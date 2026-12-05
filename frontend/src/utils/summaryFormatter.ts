@@ -4,14 +4,15 @@ import { parseISODateParts, stepISODate } from './dateUtils';
 import { getSongForDate, SONG_LYRICS_DB } from '../constants/songSchedule';
 import { stripHtmlToPlainText } from './icalParser';
 
-export const DEFAULT_SERVER_URL = 'x-b.abipraya.id';
+export const DEFAULT_SERVER_URL = 'https://x-b.abipraya.id';
 
 /**
- * Sanitizes server URL to ensure no http:// or https:// and no trailing slash.
+ * Sanitizes server URL to ensure an http(s):// prefix and no trailing slash.
  */
 export function sanitizeServerUrl(url?: string): string {
-  if (!url) return DEFAULT_SERVER_URL;
-  return url.replace(/^https?:\/\//i, '').replace(/\/+$/, '') || DEFAULT_SERVER_URL;
+  const trimmed = (url || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return DEFAULT_SERVER_URL;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 export interface DailySummaryParams {

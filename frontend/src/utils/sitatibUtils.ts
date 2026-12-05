@@ -146,6 +146,20 @@ export function parseSitatibAnnouncementTimestamp(
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+export function isIgnoredSitatibAnnouncement(item?: Pick<SitatibAnnouncement, 'title' | 'content'>): boolean {
+  if (!item) return true;
+  const normalizedTitle = (item.title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const normalizedContent = (item.content || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return (
+    normalizedTitle === 'materi baru di ruang kelas' ||
+    normalizedTitle === 'tugas baru di ruang kelas' ||
+    normalizedTitle.includes('penghargaan baru dicatat') ||
+    normalizedTitle.includes('pelanggaran baru dicatat') ||
+    normalizedContent.includes('penghargaan baru dicatat') ||
+    normalizedContent.includes('pelanggaran baru dicatat')
+  );
+}
+
 /**
  * Sorts SITATIB announcements by nearest date to current time (ascending |ts - now|),
  * breaking ties in favor of the newer timestamp and placing items without valid dates last.
@@ -154,9 +168,11 @@ export function sortSitatibAnnouncementsByNearestDate(
   items?: SitatibAnnouncement[],
   nowMs: number = Date.now()
 ): SitatibAnnouncement[] {
-  if (!items || items.length <= 1) return items ? [...items] : [];
+  if (!items || items.length === 0) return [];
+  const filtered = items.filter(item => !isIgnoredSitatibAnnouncement(item));
+  if (filtered.length <= 1) return filtered;
 
-  return items
+  return filtered
     .map((item, idx) => ({
       item,
       idx,

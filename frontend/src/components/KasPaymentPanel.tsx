@@ -11,7 +11,8 @@ import {
   Info,
   Building2,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  RefreshCw
 } from 'lucide-react';
 import { KasPaymentConfig, KasStudentEntry } from '../types';
 import {
@@ -54,14 +55,12 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
     return students.find(s => s.absen === absenNum) || null;
   }, [selectedAbsen, students]);
 
-  // Sync preselected student when opened from a student detail modal
   useEffect(() => {
     if (preselectedStudentAbsen) {
       setSelectedAbsen(String(preselectedStudentAbsen));
     }
   }, [preselectedStudentAbsen]);
 
-  // Automatically suggest arrears amount when a student with tunggakan is picked
   useEffect(() => {
     if (selectedStudent && selectedStudent.tunggakan > 0) {
       setAmount(selectedStudent.tunggakan);
@@ -72,7 +71,6 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
     }
   }, [selectedStudent, weeklyRate]);
 
-  // Reset image error state if QRIS URL changes
   useEffect(() => {
     setImageLoadError(false);
   }, [config.qrisImageUrl]);
@@ -142,139 +140,143 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Manual Spreadsheet Verification Banner */}
-      <div className="rounded-xl border border-amber-300/70 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/25 px-3.5 py-2.5 flex items-start gap-2.5">
-        <FileSpreadsheet className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+      {/* Manual Spreadsheet Verification Notice */}
+      <div className="rounded-xl border border-amber-300 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/35 px-4 py-3 flex items-start gap-2.5">
+        <FileSpreadsheet className="w-4 h-4 text-amber-800 dark:text-amber-300 flex-shrink-0 mt-0.5" />
+        <div className="text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
           <span className="font-bold">Verifikasi &amp; Pencatatan Manual di Google Spreadsheet: </span>
           <span>{config.verificationNotice}</span>
         </div>
       </div>
 
-      {/* Main 2-Column Responsive Layout: QRIS Image (Left) + Reference & Steps (Right) */}
+      {/* Main 2-Column Editorial Sheet: QRIS Scan Frame (Left) + Calculator & Guide (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* LEFT COLUMN: QRIS IMAGE DISPLAY */}
-        <div className="lg:col-span-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#141518] p-4 sm:p-5 flex flex-col items-center text-center shadow-2xs">
-          <div className="w-full flex items-center justify-between gap-2 pb-3 mb-3 border-b border-stone-100 dark:border-stone-800/70 text-left">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-[#122A1E] border border-emerald-600/20 flex items-center justify-center flex-shrink-0">
-                <QrCode className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+        <div className="lg:col-span-5 rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] overflow-hidden flex flex-col">
+          {/* Merchant Header */}
+          <div className="px-4 py-3 bg-[#ECEFF6] dark:bg-[#1D2333] border-b border-[#CBD3E4] dark:border-[#2E374E] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[#E8EDF9] dark:bg-[#222B4A] border border-[#CBD3E4] dark:border-[#39456E] flex items-center justify-center flex-shrink-0">
+                <QrCode className="w-4 h-4 text-[#1C2754] dark:text-[#B4C3F5]" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
+                <p className="text-xs sm:text-sm font-bold text-[#0F1420] dark:text-[#F8FAFC] truncate">
                   {config.merchantName}
                 </p>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 flex items-center gap-1 truncate">
+                <p className="text-[11px] text-[#3B4459] dark:text-[#C3CCDF] flex items-center gap-1 truncate font-medium">
                   <Building2 className="w-3 h-3 flex-shrink-0" />
                   <span className="truncate">{config.bankName}</span>
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#122A1E] text-emerald-800 dark:text-emerald-300 border border-emerald-600/25 flex-shrink-0">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border border-[#1E4335]/20 dark:border-[#6EE7B7]/30 flex-shrink-0">
               QRIS
             </span>
           </div>
 
-          {/* Scannable White QRIS Frame (always white background so scanners read reliably in dark mode) */}
-          <div className="w-full max-w-[300px] aspect-square rounded-xl bg-white border border-stone-200 p-3 flex items-center justify-center shadow-xs overflow-hidden">
-            {isLoadingConfig ? (
-              <div className="flex flex-col items-center gap-2 text-stone-400">
-                <div className="w-10 h-10 rounded-lg bg-stone-100 animate-pulse" />
-                <span className="text-xs">Memuat QRIS...</span>
-              </div>
-            ) : showLiveQris && config.qrisImageUrl ? (
-              <img
-                src={config.qrisImageUrl}
-                alt={`QRIS ${config.merchantName}`}
-                onError={() => setImageLoadError(true)}
-                className="w-full h-full object-contain select-none"
-              />
-            ) : (
-              <div className="flex flex-col items-center justify-center text-center px-3 py-4 text-stone-500 gap-2.5">
-                <div className="w-12 h-12 rounded-xl bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-stone-400">
-                  <QrCode className="w-6 h-6" />
+          {/* QRIS Body */}
+          <div className="p-4 sm:p-5 flex flex-col items-center text-center">
+            {/* ALWAYS SOLID WHITE QRIS FRAME so camera scanners scan reliably in dark mode */}
+            <div className="w-full max-w-[300px] aspect-square rounded-xl bg-white border-2 border-[#CBD3E4] p-3 flex items-center justify-center overflow-hidden">
+              {isLoadingConfig ? (
+                <div className="flex flex-col items-center gap-2 text-[#3B4459]">
+                  <RefreshCw className="w-6 h-6 animate-spin text-[#46558F]" />
+                  <span className="text-xs font-medium">Memuat QRIS...</span>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-bold text-stone-700">
-                    Gambar QRIS Belum Dipasang
-                  </p>
-                  <p className="text-[11px] leading-relaxed text-stone-500">
-                    Letakkan file <code className="px-1 py-0.5 rounded bg-stone-100 text-stone-700 font-mono text-[10px]">qris.png</code> di folder data server atau atur env <code className="px-1 py-0.5 rounded bg-stone-100 text-stone-700 font-mono text-[10px]">KAS_QRIS_IMAGE_URL</code>.
-                  </p>
+              ) : showLiveQris && config.qrisImageUrl ? (
+                <img
+                  src={config.qrisImageUrl}
+                  alt={`QRIS ${config.merchantName}`}
+                  onError={() => setImageLoadError(true)}
+                  className="w-full h-full object-contain select-none"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center text-center px-3 py-4 text-[#3B4459] gap-2.5">
+                  <div className="w-12 h-12 rounded-xl bg-[#ECEFF6] border border-dashed border-[#CBD3E4] flex items-center justify-center text-[#3B4459]">
+                    <QrCode className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-[#0F1420]">
+                      Gambar QRIS Belum Dipasang
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-[#3B4459]">
+                      Letakkan berkas <span className="font-bold text-[#0F1420]">qris.png</span> di folder data server atau atur variabel <span className="font-bold text-[#0F1420]">KAS_QRIS_IMAGE_URL</span>.
+                    </p>
+                  </div>
                 </div>
+              )}
+            </div>
+
+            {/* Optional Merchant Metadata */}
+            {(config.accountHolder || config.nmid) && (
+              <div className="mt-3.5 w-full max-w-[300px] rounded-lg bg-[#F4F6FA] dark:bg-[#0E1118] border border-[#CBD3E4] dark:border-[#2E374E] divide-y divide-[#DCE2EF] dark:divide-[#252D40] text-xs">
+                {config.accountHolder && (
+                  <div className="px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="text-[#3B4459] dark:text-[#C3CCDF] font-medium">Penerima</span>
+                    <span className="font-bold text-[#0F1420] dark:text-[#F8FAFC] truncate">
+                      {config.accountHolder}
+                    </span>
+                  </div>
+                )}
+                {config.nmid && (
+                  <div className="px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="text-[#3B4459] dark:text-[#C3CCDF] font-medium">NMID</span>
+                    <span className="font-semibold text-[#0F1420] dark:text-[#F8FAFC] truncate tabular-nums">
+                      {config.nmid}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
-          </div>
 
-          {/* Optional Merchant Metadata */}
-          {(config.accountHolder || config.nmid) && (
-            <div className="mt-3 w-full max-w-[300px] rounded-lg bg-stone-50 dark:bg-[#1A1B1F] border border-stone-200/70 dark:border-stone-800/80 px-3 py-2 text-[11px] text-stone-600 dark:text-stone-300 space-y-0.5">
-              {config.accountHolder && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-stone-400 dark:text-stone-500">Penerima</span>
-                  <span className="font-semibold text-stone-800 dark:text-stone-200 truncate">
-                    {config.accountHolder}
-                  </span>
-                </div>
-              )}
-              {config.nmid && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-stone-400 dark:text-stone-500">NMID</span>
-                  <span className="font-mono font-medium text-stone-700 dark:text-stone-300 truncate">
-                    {config.nmid}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* QRIS Action Buttons (Zoom & Download) */}
-          {showLiveQris && config.qrisImageUrl && (
-            <div className="mt-3 w-full max-w-[300px] grid grid-cols-2 gap-2">
-              {onZoomQris && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onZoomQris(
-                      config.qrisImageUrl!,
-                      `QRIS ${config.merchantName}`,
-                      `${config.bankName}${config.accountHolder ? ` • ${config.accountHolder}` : ''}`
-                    )
-                  }
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-stone-200/80 dark:border-stone-700 bg-white dark:bg-[#1E1F23] hover:bg-stone-100 dark:hover:bg-[#26282E] text-xs font-semibold text-stone-800 dark:text-stone-200 transition cursor-pointer"
+            {/* QRIS Action Buttons (Zoom & Download) */}
+            {showLiveQris && config.qrisImageUrl && (
+              <div className="mt-3.5 w-full max-w-[300px] grid grid-cols-2 gap-2">
+                {onZoomQris && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onZoomQris(
+                        config.qrisImageUrl!,
+                        `QRIS ${config.merchantName}`,
+                        `${config.bankName}${config.accountHolder ? `, ${config.accountHolder}` : ''}`
+                      )
+                    }
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#ECEFF6] dark:hover:bg-[#252D40] text-xs font-semibold text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Perbesar</span>
+                  </button>
+                )}
+                <a
+                  href={config.qrisImageUrl}
+                  download="qris-kas-kelas-xb.png"
+                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#46558F] hover:bg-[#3A477A] dark:bg-[#5969A4] dark:hover:bg-[#697AB8] text-white text-xs font-bold transition-micro cursor-pointer ${
+                    onZoomQris ? '' : 'col-span-2'
+                  }`}
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Perbesar</span>
-                </button>
-              )}
-              <a
-                href={config.qrisImageUrl}
-                download="qris-kas-kelas-xb.png"
-                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1E3A2F] dark:bg-emerald-700 hover:opacity-95 text-white text-xs font-semibold transition cursor-pointer ${
-                  onZoomQris ? '' : 'col-span-2'
-                }`}
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Simpan QRIS</span>
-              </a>
-            </div>
-          )}
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Simpan QRIS</span>
+                </a>
+              </div>
+            )}
 
-          <p className="mt-3 text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed max-w-[300px]">
-            Mendukung semua Bank Digital &amp; E-Wallet berlogo QRIS (SeaBank, Bank Jago, blu, BCA, BRI, Mandiri, GoPay, OVO, DANA, ShopeePay).
-          </p>
+            <p className="mt-3 text-[11px] text-[#3B4459] dark:text-[#C3CCDF] leading-relaxed max-w-[300px]">
+              Mendukung semua Bank Digital dan E-Wallet berlogo QRIS (SeaBank, Bank Jago, blu, BCA, BRI, Mandiri, GoPay, OVO, DANA, ShopeePay).
+            </p>
+          </div>
         </div>
 
         {/* RIGHT COLUMN: NOMINAL HELPER & SPREADSHEET VERIFICATION GUIDE */}
-        <div className="lg:col-span-7 space-y-3.5">
-          {/* Optional Nominal Calculator & Student Selector */}
-          <div className="rounded-2xl border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#141518] p-4 space-y-3.5 shadow-2xs">
+        <div className="lg:col-span-7 rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] divide-y divide-[#DCE2EF] dark:divide-[#252D40] overflow-hidden">
+          {/* Section 1: Nominal Calculator & Student Selector */}
+          <div className="p-4 sm:p-5 space-y-4">
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100">
-                Bantu Hitung Nominal &amp; Format Konfirmasi
+              <h3 className="font-editorial text-sm sm:text-base font-bold text-[#0F1420] dark:text-[#F8FAFC]">
+                Hitung Nominal &amp; Format Konfirmasi
               </h3>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                Hanya sebagai referensi nominal saat transfer QRIS dan mempermudah Bendahara mencatat ke spreadsheet.
+              <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] mt-0.5">
+                Referensi nominal saat transfer QRIS dan mempermudah Bendahara mencatat ke Google Spreadsheet.
               </p>
             </div>
 
@@ -282,21 +284,21 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="kas-payment-student"
-                className="text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5"
+                className="text-xs font-bold text-[#0F1420] dark:text-[#F8FAFC] flex items-center gap-1.5"
               >
-                <User className="w-3.5 h-3.5 text-stone-400" />
+                <User className="w-3.5 h-3.5 text-[#46558F] dark:text-[#8FA2E6]" />
                 <span>Pilih Nama Siswa (Opsional)</span>
               </label>
               <select
                 id="kas-payment-student"
                 value={selectedAbsen}
                 onChange={e => setSelectedAbsen(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-stone-200/80 dark:border-stone-700 bg-stone-50/70 dark:bg-[#1B1D22] text-xs sm:text-sm text-stone-900 dark:text-stone-100 focus:outline-hidden focus:ring-2 focus:ring-emerald-700"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#0E1118] text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#46558F] dark:focus:ring-[#8FA2E6]"
               >
-                <option value="">-- Pilih siswa untuk melihat tunggakan --</option>
+                <option value="">Pilih siswa untuk melihat tunggakan...</option>
                 {students.map(s => (
                   <option key={s.absen} value={String(s.absen)}>
-                    {String(s.absen).padStart(2, '0')} — {s.nama}
+                    {String(s.absen).padStart(2, '0')} - {s.nama}
                     {s.tunggakan > 0 ? ` (Tunggakan ${formatRupiahId(s.tunggakan)})` : ' (Lunas)'}
                   </option>
                 ))}
@@ -304,26 +306,26 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
 
               {selectedStudent && (
                 <div
-                  className={`mt-1.5 px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 border ${
+                  className={`mt-2 px-3.5 py-2.5 rounded-lg text-xs flex items-center justify-between gap-2 border ${
                     selectedStudent.tunggakan > 0
-                      ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200'
-                      : 'bg-emerald-50/70 dark:bg-[#122A1E]/70 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
+                      ? 'bg-amber-50 dark:bg-amber-950/35 border-amber-300 dark:border-amber-800/70 text-amber-950 dark:text-amber-100'
+                      : 'bg-[#E6F2EC] dark:bg-[#132B21] border-[#1E4335]/20 dark:border-[#6EE7B7]/30 text-[#1E4335] dark:text-[#6EE7B7]'
                   }`}
                 >
-                  <span className="flex items-center gap-1.5 font-medium">
+                  <span className="flex items-center gap-1.5 font-semibold">
                     {selectedStudent.tunggakan > 0 ? (
                       <>
-                        <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                        <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>Tunggakan saat ini</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>Status kas saat ini sudah Lunas</span>
                       </>
                     )}
                   </span>
-                  <span className="font-editorial font-bold tabular-nums">
+                  <span className="font-bold text-sm tabular-nums">
                     {selectedStudent.tunggakan > 0
                       ? formatRupiahId(selectedStudent.tunggakan)
                       : formatRupiahId(selectedStudent.totalBayar)}
@@ -333,8 +335,8 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
             </div>
 
             {/* Quick Nominal Presets + Custom Input */}
-            <div className="space-y-2">
-              <span className="text-xs font-semibold text-stone-700 dark:text-stone-300 block">
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold text-[#0F1420] dark:text-[#F8FAFC] block">
                 Referensi Nominal Transfer
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -345,12 +347,12 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
                       key={preset.label}
                       type="button"
                       onClick={() => handleSelectPreset(preset.value)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-micro cursor-pointer border tabular-nums ${
                         isActive
-                          ? 'bg-[#1E3A2F] dark:bg-emerald-700 text-white border-[#1E3A2F] dark:border-emerald-600 shadow-2xs'
+                          ? 'bg-[#46558F] dark:bg-[#5969A4] text-white border-[#46558F] dark:border-[#5969A4]'
                           : preset.highlight
-                          ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800 hover:bg-amber-100'
-                          : 'bg-stone-50 dark:bg-[#1B1D22] text-stone-700 dark:text-stone-300 border-stone-200/80 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-[#24272E]'
+                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200 border-amber-300 dark:border-amber-800/70 hover:bg-amber-100'
+                          : 'bg-[#F4F6FA] dark:bg-[#1D2333] text-[#0F1420] dark:text-[#F8FAFC] border-[#CBD3E4] dark:border-[#2E374E] hover:bg-[#ECEFF6] dark:hover:bg-[#252D40]'
                       }`}
                     >
                       {preset.label}
@@ -359,9 +361,9 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#3B4459] dark:text-[#C3CCDF]">
                     Rp
                   </span>
                   <input
@@ -371,7 +373,7 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
                     onChange={e => handleCustomAmountChange(e.target.value)}
                     placeholder="3000"
                     aria-label="Nominal transfer dalam Rupiah"
-                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-200/80 dark:border-stone-700 bg-stone-50/70 dark:bg-[#1B1D22] text-xs sm:text-sm font-mono font-bold text-stone-900 dark:text-stone-100 focus:outline-hidden focus:ring-2 focus:ring-emerald-700"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#0E1118] text-xs sm:text-sm font-bold tabular-nums text-[#0F1420] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#46558F] dark:focus:ring-[#8FA2E6]"
                   />
                 </div>
                 <input
@@ -381,13 +383,16 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
                   placeholder="Catatan opsional (mis. minggu 5-6)"
                   maxLength={120}
                   aria-label="Catatan opsional konfirmasi"
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200/80 dark:border-stone-700 bg-stone-50/70 dark:bg-[#1B1D22] text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-700"
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#0E1118] text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC] placeholder:text-[#3B4459]/70 dark:placeholder:text-[#C3CCDF]/60 focus:outline-none focus:ring-2 focus:ring-[#46558F] dark:focus:ring-[#8FA2E6]"
                 />
               </div>
 
               {amount > 0 && (
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Nominal diketik di aplikasi bank: <strong className="text-stone-800 dark:text-stone-200 font-mono">{formatRupiahId(amount)}</strong>
+                <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] tabular-nums">
+                  Nominal diketik di aplikasi bank:{' '}
+                  <strong className="text-[#0F1420] dark:text-[#F8FAFC] font-bold">
+                    {formatRupiahId(amount)}
+                  </strong>
                   {weeksEquivalent > 0 && (
                     <span> ({Number.isInteger(weeksEquivalent) ? weeksEquivalent : weeksEquivalent.toFixed(1)} minggu iuran)</span>
                   )}
@@ -400,15 +405,15 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
               <button
                 type="button"
                 onClick={handleCopyConfirmation}
-                className={`flex-1 min-w-[180px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+                className={`flex-1 min-w-[180px] flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-bold transition-micro cursor-pointer border ${
                   copied
-                    ? 'bg-emerald-50 dark:bg-[#122A1E] text-emerald-800 dark:text-emerald-300 border-emerald-500/40'
-                    : 'bg-stone-100 dark:bg-[#1E1F23] hover:bg-stone-200/70 dark:hover:bg-[#282A30] text-stone-800 dark:text-stone-200 border-stone-200/80 dark:border-stone-700'
+                    ? 'bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border-[#1E4335]/30 dark:border-[#6EE7B7]/40'
+                    : 'bg-[#ECEFF6] dark:bg-[#1D2333] hover:bg-[#DCE2EF] dark:hover:bg-[#252D40] text-[#0F1420] dark:text-[#F8FAFC] border-[#CBD3E4] dark:border-[#2E374E]'
                 }`}
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="w-3.5 h-3.5" />
                     <span>Format Konfirmasi Tersalin</span>
                   </>
                 ) : (
@@ -424,7 +429,7 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[180px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E3A2F] dark:bg-emerald-700 hover:opacity-95 text-white text-xs font-semibold transition cursor-pointer"
+                  className="flex-1 min-w-[180px] flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#1E4335] hover:bg-[#163328] text-white text-xs font-bold transition-micro cursor-pointer"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>Kirim Bukti ke Bendahara</span>
@@ -433,41 +438,41 @@ export const KasPaymentPanel: React.FC<KasPaymentPanelProps> = ({
             </div>
           </div>
 
-          {/* 3-Step Payment Flow Card */}
-          <div className="rounded-2xl border border-stone-200/80 dark:border-stone-800/80 bg-stone-50/70 dark:bg-[#141518] p-4 space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+          {/* Section 2: 3-Step Payment Flow */}
+          <div className="p-4 sm:p-5 bg-[#F4F6FA] dark:bg-[#0E1118]/60 space-y-3">
+            <h4 className="font-editorial text-sm font-bold text-[#0F1420] dark:text-[#F8FAFC]">
               Alur Pembayaran Kas
             </h4>
-            <ol className="space-y-2 text-xs text-stone-700 dark:text-stone-300">
+            <ol className="space-y-2.5 text-xs text-[#0F1420] dark:text-[#F8FAFC]">
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-[#122A1E] text-emerald-900 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-md bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#CBD3E4] dark:border-[#39456E] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
                   1
                 </span>
-                <span>
-                  Buka aplikasi Bank Digital / E-Wallet, lalu <strong>scan atau impor gambar QRIS</strong> di samping.
+                <span className="leading-relaxed">
+                  Buka aplikasi Bank Digital atau E-Wallet, lalu <strong>pindai atau impor gambar QRIS</strong> di samping.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-[#122A1E] text-emerald-900 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-md bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#CBD3E4] dark:border-[#39456E] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
                   2
                 </span>
-                <span>
-                  Masukkan nominal iuran secara manual (mis. <strong>{formatRupiahId(amount || weeklyRate)}</strong>) dan simpan screenshot bukti transaksi.
+                <span className="leading-relaxed">
+                  Masukkan nominal iuran secara manual (mis. <strong className="tabular-nums">{formatRupiahId(amount || weeklyRate)}</strong>) dan simpan tangkapan layar bukti transaksi.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-[#122A1E] text-emerald-900 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-md bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#CBD3E4] dark:border-[#39456E] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
                   3
                 </span>
-                <span>
-                  Kirim bukti transaksi ke Bendahara kelas. Bendahara akan memverifikasi mutasi dan <strong>menginput data secara manual ke Google Spreadsheet</strong>.
+                <span className="leading-relaxed">
+                  Kirim bukti transaksi ke Bendahara kelas. Bendahara akan memverifikasi mutasi dan <strong>mencatat secara manual ke Google Spreadsheet</strong>.
                 </span>
               </li>
             </ol>
 
             {config.customNote && (
-              <div className="mt-2 pt-2.5 border-t border-stone-200/70 dark:border-stone-800/70 flex items-start gap-2 text-[11px] text-stone-600 dark:text-stone-400">
-                <Info className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div className="pt-3 border-t border-[#DCE2EF] dark:border-[#252D40] flex items-start gap-2 text-xs text-[#3B4459] dark:text-[#C3CCDF]">
+                <Info className="w-3.5 h-3.5 text-[#46558F] dark:text-[#8FA2E6] flex-shrink-0 mt-0.5" />
                 <span>{config.customNote}</span>
               </div>
             )}

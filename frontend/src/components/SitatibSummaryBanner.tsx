@@ -123,7 +123,7 @@ export const SitatibSummaryBanner: React.FC<SitatibSummaryBannerProps> = ({
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold text-[#1C2754] dark:text-[#C9D6FF] hover:bg-white/80 dark:hover:bg-[#2B3349] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="tabular-nums">Lihat semua ({data.announcements.length})</span>
+            <span className="tabular-nums">Lihat semua ({sortedAnnouncements.length})</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
           <span

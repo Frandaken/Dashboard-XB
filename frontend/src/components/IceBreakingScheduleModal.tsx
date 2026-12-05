@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Search, PartyPopper, Calendar, Clock, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { X, Search, PartyPopper, Calendar, Clock, CheckCircle2, Sun, Moon, ArrowRight } from 'lucide-react';
 import { IceBreakingSchedule, PeriodItem } from '../types';
 import { getFirstLessonSession } from '../utils/iceBreakingUtils';
 
@@ -69,81 +69,82 @@ export const IceBreakingScheduleModal: React.FC<IceBreakingScheduleModalProps> =
       role="dialog"
       aria-modal="true"
       aria-labelledby="ice-breaking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 modal-backdrop-tint transition-colors duration-200 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 modal-backdrop-tint transition-colors duration-200 animate-fade-in"
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-[#18191C] text-stone-900 dark:text-stone-100 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-[#F4F6FA] dark:bg-[#0E1118] text-[#0F1420] dark:text-[#F8FAFC] rounded-2xl border border-[#CBD3E4] dark:border-[#2E374E] shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/80 dark:border-stone-800/80 bg-stone-50/50 dark:bg-[#141518]/50 flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-center flex-shrink-0">
-              <PartyPopper className="w-5 h-5" />
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#CBD3E4] dark:border-[#39456E] flex items-center justify-center flex-shrink-0">
+              <PartyPopper className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2
                 id="ice-breaking-modal-title"
-                className="font-editorial font-bold text-base sm:text-lg text-stone-900 dark:text-white leading-tight"
+                className="font-editorial font-bold text-base sm:text-lg text-[#0F1420] dark:text-[#F8FAFC] leading-tight truncate"
               >
                 Jadwal Petugas Ice Breaking
               </h2>
-              <p className="text-xs text-stone-500 font-medium">
-                SMA Putra Nirmala • Jam Pertama Sosiologi & Geografi
+              <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] font-medium truncate">
+                SMA Putra Nirmala, Jam Pertama Sosiologi &amp; Geografi
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             {onToggleDarkMode && (
               <button
                 type="button"
                 onClick={onToggleDarkMode}
                 aria-label={darkMode ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
                 title={darkMode ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
-                className="w-8 h-8 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#1E1F23] hover:bg-stone-100 dark:hover:bg-[#25272C] flex items-center justify-center text-stone-700 dark:text-stone-300 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1E3A2F]"
+                className="w-8 h-8 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#ECEFF6] dark:hover:bg-[#252D40] flex items-center justify-center text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer"
               >
                 {darkMode ? (
                   <Sun className="w-4 h-4 text-amber-300" />
                 ) : (
-                  <Moon className="w-4 h-4 text-stone-700" />
+                  <Moon className="w-4 h-4 text-[#1C2754]" />
                 )}
               </button>
             )}
 
             <button
+              type="button"
               onClick={onClose}
               aria-label="Tutup Jadwal Ice Breaking"
-              className="w-8 h-8 rounded-lg border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#1E1F23] hover:bg-stone-100 dark:hover:bg-[#25272C] flex items-center justify-center text-stone-600 dark:text-stone-300 transition cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#ECEFF6] dark:hover:bg-[#252D40] flex items-center justify-center text-[#3B4459] dark:text-[#C3CCDF] hover:text-[#0F1420] dark:hover:text-white transition-micro cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="p-4 sm:p-5 pb-3 border-b border-stone-200/80 dark:border-stone-800/80 bg-stone-50/30 dark:bg-[#141518]/30 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between flex-shrink-0">
+        {/* Filter & Search Ribbon */}
+        <div className="px-4 sm:px-5 py-3 border-b border-[#CBD3E4] dark:border-[#2E374E] bg-[#ECEFF6] dark:bg-[#1D2333] flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between flex-shrink-0">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#3B4459] dark:text-[#C3CCDF]" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Cari nama siswa, mata pelajaran, atau tanggal..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-white dark:bg-[#141518] text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/50"
+              placeholder="Cari nama petugas, mata pelajaran, atau tanggal..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC] placeholder:text-[#3B4459]/70 dark:placeholder:text-[#C3CCDF]/60 focus:outline-none focus:ring-2 focus:ring-[#46558F] dark:focus:ring-[#8FA2E6]"
             />
           </div>
 
-          {/* Filter Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-[#141518] border border-stone-200/80 dark:border-stone-800/80 self-start sm:self-auto">
+          {/* Filter Segment */}
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-micro cursor-pointer tabular-nums ${
                 filterType === 'all'
-                  ? 'bg-white dark:bg-[#202126] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#46558F] dark:bg-[#5969A4] text-white'
+                  : 'text-[#3B4459] dark:text-[#C3CCDF] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333]'
               }`}
             >
               Semua ({scheduleList.length})
@@ -151,10 +152,10 @@ export const IceBreakingScheduleModal: React.FC<IceBreakingScheduleModalProps> =
             <button
               type="button"
               onClick={() => setFilterType('upcoming')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-micro cursor-pointer ${
                 filterType === 'upcoming'
-                  ? 'bg-white dark:bg-[#202126] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#46558F] dark:bg-[#5969A4] text-white'
+                  : 'text-[#3B4459] dark:text-[#C3CCDF] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333]'
               }`}
             >
               Mendatang
@@ -162,126 +163,135 @@ export const IceBreakingScheduleModal: React.FC<IceBreakingScheduleModalProps> =
             <button
               type="button"
               onClick={() => setFilterType('assigned')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-micro cursor-pointer ${
                 filterType === 'assigned'
-                  ? 'bg-white dark:bg-[#202126] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#46558F] dark:bg-[#5969A4] text-white'
+                  : 'text-[#3B4459] dark:text-[#C3CCDF] hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333]'
               }`}
             >
-              Sudah Ada Petugas
+              Terjadwal
             </button>
           </div>
         </div>
 
-        {/* Content List */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1 min-h-0">
+        {/* Content Sheet (Hairline-Divided Editorial List) */}
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0">
           {filteredList.length === 0 ? (
-            <div className="p-8 text-center text-stone-500 dark:text-stone-400 space-y-2">
-              <Calendar className="w-8 h-8 mx-auto text-stone-400 dark:text-stone-600" />
-              <p className="text-sm font-medium">Tidak ada jadwal ice breaking yang cocok dengan kriteria pencarian.</p>
+            <div className="rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] p-10 text-center space-y-2">
+              <Calendar className="w-8 h-8 mx-auto text-[#3B4459] dark:text-[#C3CCDF]" />
+              <p className="text-sm font-semibold text-[#0F1420] dark:text-[#F8FAFC]">
+                Tidak ada jadwal yang cocok
+              </p>
+              <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF]">
+                Coba ubah kata kunci pencarian atau pilih filter lainnya.
+              </p>
             </div>
           ) : (
-            filteredList.map(item => {
-              const isToday = item.isoDate === todayISO;
-              const isPast = item.isoDate < todayISO;
-              const hasOfficers = item.petugas && item.petugas.length > 0;
-              const session = getFirstLessonSession(item.isoDate, item.pelajaranPertama, pelajaranByDate[item.isoDate]);
+            <div className="rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] divide-y divide-[#DCE2EF] dark:divide-[#252D40] overflow-hidden">
+              {filteredList.map(item => {
+                const isToday = item.isoDate === todayISO;
+                const isPast = item.isoDate < todayISO;
+                const hasOfficers = item.petugas && item.petugas.length > 0;
+                const session = getFirstLessonSession(item.isoDate, item.pelajaranPertama, pelajaranByDate[item.isoDate]);
 
-              return (
-                <div
-                  key={item.isoDate}
-                  className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
-                    isToday
-                      ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-400/20'
-                      : 'bg-white dark:bg-[#141518] border-stone-200/80 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700 shadow-xs'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 dark:border-stone-800/60">
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-stone-900 dark:text-white">
-                        <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        <span>{item.hari}, {item.tanggal}</span>
+                return (
+                  <div
+                    key={item.isoDate}
+                    className={`px-4 py-3.5 transition-micro ${
+                      isToday
+                        ? 'bg-[#E6F2EC]/70 dark:bg-[#132B21]/75 border-l-4 border-l-[#1E4335] dark:border-l-[#6EE7B7]'
+                        : 'hover:bg-[#F4F6FA] dark:hover:bg-[#1D2333]/70'
+                    }`}
+                  >
+                    {/* Row Header: Date + Subject + Time */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#DCE2EF] dark:border-[#252D40]">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Calendar className="w-4 h-4 text-[#46558F] dark:text-[#8FA2E6] flex-shrink-0" />
+                        <span className="font-bold text-xs sm:text-sm text-[#0F1420] dark:text-[#F8FAFC]">
+                          {item.hari}, {item.tanggal}
+                        </span>
+
+                        {isToday && (
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#1E4335] dark:bg-[#6EE7B7] text-white dark:text-[#0E1118]">
+                            Hari Ini
+                          </span>
+                        )}
+
+                        {isPast && !isToday && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#ECEFF6] dark:bg-[#1D2333] text-[#3B4459] dark:text-[#C3CCDF] border border-[#CBD3E4] dark:border-[#2E374E]">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Lewat</span>
+                          </span>
+                        )}
                       </div>
 
-                      {isToday && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 border border-emerald-400 dark:border-emerald-700 animate-pulse">
-                          Hari Ini
+                      <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#E8EEFF] border border-[#CBD3E4] dark:border-[#39456E]">
+                          <span>Jam Pertama:</span>
+                          <strong className="font-bold">{item.pelajaranPertama}</strong>
                         </span>
-                      )}
-
-                      {isPast && !isToday && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-100 dark:bg-[#202126] text-stone-600 dark:text-stone-400 border border-stone-200/80 dark:border-stone-800/80">
-                          <CheckCircle2 className="w-3 h-3 text-stone-400" />
-                          <span>Lewat</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF] bg-[#ECEFF6] dark:bg-[#1D2333] border border-[#DCE2EF] dark:border-[#252D40] tabular-nums">
+                          <Clock className="w-3 h-3" />
+                          <span>{session.timeRange}</span>
                         </span>
-                      )}
+                      </div>
                     </div>
 
-                    {/* Lesson session info */}
-                    <div className="flex items-center gap-2 self-start sm:self-auto">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-50 dark:bg-[#1c1d22] text-stone-800 dark:text-stone-200 border border-stone-200/80 dark:border-stone-800/80">
-                        <span>Jam Pertama:</span>
-                        <strong className="text-emerald-700 dark:text-emerald-400">{item.pelajaranPertama}</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-[#141518]">
-                        <Clock className="w-3 h-3" />
-                        <span>{session.timeRange}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Officers section */}
-                  <div className="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-semibold text-stone-500 mr-1">
-                        Petugas:
-                      </span>
-                      {hasOfficers ? (
-                        item.petugas.map((officer, oIdx) => (
-                          <span
-                            key={oIdx}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60"
-                          >
-                            <span className="w-4 h-4 rounded-full bg-emerald-200 dark:bg-emerald-800 text-[10px] flex items-center justify-center text-emerald-800 dark:text-emerald-100 font-bold">
-                              {oIdx + 1}
+                    {/* Row Body: Officers + Jump to Date */}
+                    <div className="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF] mr-1">
+                          Petugas:
+                        </span>
+                        {hasOfficers ? (
+                          item.petugas.map((officer, oIdx) => (
+                            <span
+                              key={oIdx}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border border-[#1E4335]/20 dark:border-[#6EE7B7]/30"
+                            >
+                              <span className="w-4 h-4 rounded-sm bg-[#1E4335] dark:bg-[#6EE7B7] text-white dark:text-[#0E1118] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                                {oIdx + 1}
+                              </span>
+                              <span>{officer}</span>
                             </span>
-                            <span>{officer}</span>
+                          ))
+                        ) : (
+                          <span className="text-xs italic text-[#3B4459] dark:text-[#C3CCDF]">
+                            Belum ditentukan di spreadsheet
                           </span>
-                        ))
-                      ) : (
-                        <span className="text-xs italic text-stone-500">
-                          (Belum ditentukan di spreadsheet)
-                        </span>
+                        )}
+                      </div>
+
+                      {onSelectDate && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectDate(item.isoDate);
+                            onClose();
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#46558F] dark:text-[#9FB0EC] hover:underline self-end sm:self-auto cursor-pointer"
+                        >
+                          <span>Buka di Kalender</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
                       )}
                     </div>
-
-                    {onSelectDate && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectDate(item.isoDate);
-                          onClose();
-                        }}
-                        className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline self-end sm:self-auto cursor-pointer"
-                      >
-                        Buka di Kalender &rarr;
-                      </button>
-                    )}
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-stone-200/80 dark:border-stone-800/80 bg-stone-50/80 dark:bg-[#141518] flex items-center justify-between flex-shrink-0 text-xs">
-          <span className="text-stone-500">
+        <div className="px-4 sm:px-5 py-3 border-t border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] flex items-center justify-between gap-3 flex-shrink-0 text-xs">
+          <span className="text-[#3B4459] dark:text-[#C3CCDF] font-medium">
             Sumber: Google Sheets resmi kelas XB (Otomatis sinkron)
           </span>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 hover:opacity-90 text-white dark:text-stone-900 font-semibold transition cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#46558F] hover:bg-[#3A477A] dark:bg-[#5969A4] dark:hover:bg-[#697AB8] text-white font-semibold transition-micro cursor-pointer"
           >
             Tutup
           </button>
