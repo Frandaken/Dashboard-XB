@@ -320,7 +320,7 @@ async function fetchWithRetry(
 }
 
 // Health check endpoint (tanpa membocorkan URL private kalender)
-app.get('/api/health', (req, res) => {
+app.get('/api/health', (_req, res) => {
   const appVersion = resolveAppVersion();
   res.json({
     status: 'ok',
@@ -340,7 +340,7 @@ app.get('/api/health', (req, res) => {
 // Explicit SEO, Bot & Crawler discovery endpoints
 const publicDir = path.join(process.cwd(), 'frontend', 'public');
 
-app.get('/robots.txt', (req, res) => {
+app.get('/robots.txt', (_req, res) => {
   const filePath = path.join(publicDir, 'robots.txt');
   if (fs.existsSync(filePath)) {
     res.type('text/plain; charset=utf-8').sendFile(filePath);
@@ -349,7 +349,7 @@ app.get('/robots.txt', (req, res) => {
   }
 });
 
-app.get('/sitemap.xml', (req, res) => {
+app.get('/sitemap.xml', (_req, res) => {
   const filePath = path.join(publicDir, 'sitemap.xml');
   if (fs.existsSync(filePath)) {
     res.type('application/xml; charset=utf-8').sendFile(filePath);
@@ -358,7 +358,7 @@ app.get('/sitemap.xml', (req, res) => {
   }
 });
 
-app.get('/llms.txt', (req, res) => {
+app.get('/llms.txt', (_req, res) => {
   const filePath = path.join(publicDir, 'llms.txt');
   if (fs.existsSync(filePath)) {
     res.type('text/plain; charset=utf-8').sendFile(filePath);
@@ -367,7 +367,7 @@ app.get('/llms.txt', (req, res) => {
   }
 });
 
-app.get('/llms-full.txt', (req, res) => {
+app.get('/llms-full.txt', (_req, res) => {
   const filePath = path.join(publicDir, 'llms-full.txt');
   if (fs.existsSync(filePath)) {
     res.type('text/plain; charset=utf-8').sendFile(filePath);
@@ -526,7 +526,7 @@ app.get('/api/sheets/:key', async (req, res) => {
 });
 
 // Force refresh endpoint: mark cache stale without deleting fallback payloads
-app.post('/api/refresh', (req, res) => {
+app.post('/api/refresh', (_req, res) => {
   for (const entry of cache.values()) {
     entry.timestamp = 0;
   }
@@ -673,7 +673,7 @@ function saveBuktiMapping(mapping: Record<string, string>) {
   }
 }
 
-app.get('/api/kas/bukti-mapping', (req, res) => {
+app.get('/api/kas/bukti-mapping', (_req, res) => {
   res.json({ ok: true, mapping: getBuktiMapping() });
 });
 
@@ -752,8 +752,7 @@ function findLocalQrisImagePath(): string | null {
     dataDir,
     UPLOADS_DIR,
     path.join(process.cwd(), 'frontend', 'public', 'img'),
-    path.join(process.cwd(), 'frontend', 'dist', 'img'),
-    path.join(process.cwd(), 'public', 'img')
+    path.join(process.cwd(), 'frontend', 'dist', 'img')
   ];
   for (const dir of dirs) {
     for (const filename of QRIS_CANDIDATE_FILENAMES) {
@@ -936,12 +935,12 @@ const routineManager = new RoutineNotificationManager(
 routineManager.startScheduler();
 
 // Push API: Get Public VAPID Key
-app.get('/api/push/vapid-public-key', (req, res) => {
+app.get('/api/push/vapid-public-key', (_req, res) => {
   res.json({ publicKey: vapidKeys.publicKey });
 });
 
 // Push API: Status & Count
-app.get('/api/push/status', (req, res) => {
+app.get('/api/push/status', (_req, res) => {
   const subs = loadSubscriptions();
   const schedulerStatus = routineManager.getStatus();
   res.json({
@@ -1585,7 +1584,7 @@ async function startServer() {
         }
       });
     } else {
-      app.get('/', (req, res) => {
+      app.get('/', (_req, res) => {
         res.json({ service: 'backend', status: 'ok', message: 'Backend API is running. Dist not built.' });
       });
     }

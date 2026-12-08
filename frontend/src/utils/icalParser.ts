@@ -278,7 +278,7 @@ export function parseTaskDescription(rawDesc: string): ParsedTask {
  * Safely converts an ICAL.Time or Date into a WIB (Asia/Jakarta, UTC+7) time string and date key.
  * Properly converts UTC times exported by Google Calendar (ending in Z), floating times, and TZID times.
  */
-export function getWIBDateTime(t: any, ev?: ICAL.Event): { dateKey: string; timeStr: string } {
+export function getWIBDateTime(t: any): { dateKey: string; timeStr: string } {
   if (!t) return { dateKey: '2026-01-01', timeStr: '00:00' };
 
   if (t.isDate) {
@@ -388,7 +388,7 @@ export function parsePelajaranICS(
     }
 
     const formatPeriodTime = (ev: ICAL.Event, instanceStart: any): { dateKey: string; timeStr: string } => {
-      const startWib = getWIBDateTime(instanceStart, ev);
+      const startWib = getWIBDateTime(instanceStart);
       const startStr = startWib.timeStr;
       const dateKey = startWib.dateKey;
 
@@ -408,7 +408,7 @@ export function parsePelajaranICS(
         try {
           const startJs = instanceStart.toJSDate();
           const endJs = new Date(startJs.getTime() + durSec * 1000);
-          const endWib = getWIBDateTime(endJs, ev);
+          const endWib = getWIBDateTime(endJs);
           return {
             dateKey,
             timeStr: `${startStr} - ${endWib.timeStr}`
@@ -783,7 +783,7 @@ export function parseBirthdayICS(
 
       let monthDayKey = `${String(st.month).padStart(2, '0')}-${String(st.day).padStart(2, '0')}`;
       if (!st.isDate) {
-        const wib = getWIBDateTime(st, event);
+        const wib = getWIBDateTime(st);
         if (wib.dateKey && wib.dateKey.length >= 10) {
           monthDayKey = wib.dateKey.slice(5, 10);
         }

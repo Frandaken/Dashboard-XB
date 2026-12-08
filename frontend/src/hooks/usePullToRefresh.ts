@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, RefObject } from 'react';
+import { useState, useRef, useEffect, useCallback, RefObject } from 'react';
 import { triggerHaptic } from '../utils/haptics';
 
 export interface UsePullToRefreshOptions {

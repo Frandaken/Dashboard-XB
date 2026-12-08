@@ -133,19 +133,6 @@ export function isTaskTimePassed(
   return nowMinutes >= deadline.minutes;
 }
 
-/**
- * Filters out tasks whose specified time has already passed.
- */
-export function filterActiveTasks(
-  tasks: TaskItem[],
-  taskDateISO: string,
-  todayISO: string,
-  currentTimeWIB: string
-): TaskItem[] {
-  if (!tasks || tasks.length === 0) return [];
-  return tasks.filter(task => !isTaskTimePassed(task, taskDateISO, todayISO, currentTimeWIB));
-}
-
 export interface UpcomingDeadlineItem extends TaskItem {
   isoDate: string;
   formattedDate: string;

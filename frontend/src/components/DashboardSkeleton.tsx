@@ -15,7 +15,7 @@ export const DashboardSkeleton: React.FC<DashboardSkeletonProps> = ({
         scrollableLayout
           ? 'items-start overflow-visible pb-8'
           : 'flex-1 min-h-0 items-stretch overflow-visible lg:overflow-hidden pb-4 lg:pb-0'
-      } animate-pulse`}
+      } animate-pulse motion-reduce:animate-none`}
     >
       {/* LEFT: HERO TODAY SCHEDULE SKELETON */}
       <section

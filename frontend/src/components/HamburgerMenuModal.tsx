@@ -26,10 +26,8 @@ interface HamburgerMenuModalProps {
   onOpenNotifications?: () => void;
   hasNotificationActive?: boolean;
   onOpenKasMurid?: () => void;
-  onJumpToToday?: () => void;
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
-  onOpenWeeklyExport?: () => void;
   onOpenSiswa?: () => void;
   onOpenSettings?: () => void;
   onOpenSitatib?: () => void;

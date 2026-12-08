@@ -2,37 +2,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Editorial School Agenda Design Tokens — Putra Nirmala Slate Blue (#5969A4) & Dim-Screen High Contrast */
+/* Core surface & focus tokens — Putra Nirmala Slate Blue */
 :root {
   --pn-canvas: #F4F6FA;
-  --pn-surface: #FFFFFF;
-  --pn-surface-muted: #ECEFF6;
-  --pn-border: #CBD3E4;
-  --pn-border-subtle: #DCE2EF;
   --pn-ink: #0F1420;
-  --pn-ink-secondary: #3B4459;
-  --pn-slate: #5969A4;
   --pn-slate-solid: #46558F;
-  --pn-slate-tint: #E8EDF9;
-  --pn-slate-ink: #1C2754;
-  --pn-forest: #1E4335;
-  --pn-forest-tint: #E6F2EC;
 }
 
 .dark {
   --pn-canvas: #0E1118;
-  --pn-surface: #161B27;
-  --pn-surface-muted: #1D2333;
-  --pn-border: #2E374E;
-  --pn-border-subtle: #252D40;
   --pn-ink: #F8FAFC;
-  --pn-ink-secondary: #C3CCDF;
-  --pn-slate: #8FA2E6;
   --pn-slate-solid: #5969A4;
-  --pn-slate-tint: #222B4A;
-  --pn-slate-ink: #E8EEFF;
-  --pn-forest: #6EE7B7;
-  --pn-forest-tint: #132B21;
 }
 
 /* Glass backdrop blur tint supporting dynamic app theme */
@@ -103,18 +83,6 @@ html.dark .modal-backdrop-tint,
   }
 }
 
-@keyframes subtleTilt {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-8deg);
-  }
-  75% {
-    transform: rotate(8deg);
-  }
-}
-
 @keyframes subtleBounce {
   0%, 100% {
     transform: translateY(0);
@@ -129,30 +97,16 @@ html.dark .modal-backdrop-tint,
   will-change: opacity, transform;
 }
 
-.animate-subtle-tilt {
-  animation: subtleTilt 0.35s ease-in-out;
-}
-
 .animate-subtle-bounce {
   animation: subtleBounce 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Calm micro-interaction utilities (no decorative hover lift/scale on static cards) */
 .transition-micro {
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
-.hover-card-lift {
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.hover-scale-tap {
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
-  .animate-subtle-tilt,
   .animate-subtle-bounce {
     animation: none !important;
     transform: none !important;

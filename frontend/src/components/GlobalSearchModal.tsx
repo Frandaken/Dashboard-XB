@@ -998,10 +998,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         data-index={idx}
                         onClick={() => handleSelectItem(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`px-3.5 py-3 transition-micro cursor-pointer flex items-start justify-between gap-3 group border-l-3 ${
+                        className={`px-3.5 py-3 transition-micro cursor-pointer flex items-start justify-between gap-3 group ${
                           isSelected
-                            ? 'bg-[#E8EDF9]/65 dark:bg-[#222B4A]/70 border-l-[#46558F] dark:border-l-[#9FB0EC]'
-                            : 'bg-white dark:bg-[#161B27] border-l-transparent hover:bg-[#F3F5F9] dark:hover:bg-[#1D2333]'
+                            ? 'bg-[#E8EDF9]/80 dark:bg-[#222B4A]/80 ring-1 ring-inset ring-[#46558F]/35 dark:ring-[#9FB0EC]/35'
+                            : 'bg-white dark:bg-[#161B27] hover:bg-[#F3F5F9] dark:hover:bg-[#1D2333]'
                         }`}
                       >
                         <div className="flex items-start gap-3 min-w-0 flex-1">

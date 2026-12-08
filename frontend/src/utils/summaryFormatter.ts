@@ -30,12 +30,6 @@ export interface DailySummaryParams {
   websiteUrl?: string;
 }
 
-export interface WeeklySummaryParams {
-  baseIso: string;
-  store: ClassDataStore;
-  websiteUrl?: string;
-}
-
 /**
  * Returns Monday to Friday ISO dates for the school week around baseIso.
  * If baseIso is Sunday or Saturday, returns Monday-Friday of the upcoming week.
@@ -531,16 +525,6 @@ export function formatCustomRangeSummary(
   lines.push(`_Info lengkap: ${serverUrl}_`);
 
   return lines.join('\n');
-}
-
-/**
- * Formats a clean, structured weekly schedule summary (Monday to Friday) using text formatting rules.
- */
-export function formatWeeklySummary(params: WeeklySummaryParams): string {
-  const schoolDays = getSchoolWeekISODates(params.baseIso);
-  return formatCustomRangeSummary(schoolDays, params.store, {
-    websiteUrl: params.websiteUrl
-  });
 }
 
 /**

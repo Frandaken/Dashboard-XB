@@ -14,13 +14,9 @@ interface FormattedTextProps {
 export function normalizeFoldedTags(html: string): string {
   if (!html) return '';
   return html
-    // Fix closing tags with whitespace inside: </ b> -> </b>
     .replace(/<\s*\/\s*([a-zA-Z0-9]+)\s*>/gi, '</$1>')
-    // Fix opening tags with whitespace inside: <b > -> <b>
     .replace(/<\s*([a-zA-Z0-9]+)\s*>/gi, '<$1>')
-    // Fix opening tags with attributes and extra whitespace
     .replace(/<\s*([a-zA-Z0-9]+)(\s+[^>]+)>/gi, '<$1$2>')
-    // Fix non-breaking space entity
     .replace(/&nbsp;/gi, ' ');
 }
 
@@ -44,7 +40,6 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
   );
 
   if (inline) {
-    // In inline mode, block containers and list elements render as inline spans
     switch (tagName) {
       case 'b':
       case 'strong':
@@ -61,7 +56,7 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
       case 'br':
         return <span key={key}> </span>;
       case 'li':
-        return <span key={key} className="inline-block mr-2">• {children}</span>;
+        return <span key={key} className="inline-block mr-2">{children}</span>;
       case 'ol':
       case 'ul':
       case 'p':
@@ -78,7 +73,7 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-700 dark:text-emerald-400 underline font-medium"
+            className="text-[#46558F] dark:text-[#9FB0EC] underline underline-offset-2 font-medium hover:text-[#1C2754] dark:hover:text-[#E8EEFF] transition-micro"
           >
             {children}
           </a>
@@ -93,7 +88,7 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
   switch (tagName) {
     case 'b':
     case 'strong':
-      return <strong key={key} className="font-bold text-stone-950 dark:text-stone-50">{children}</strong>;
+      return <strong key={key} className="font-bold text-[#0F1420] dark:text-[#F8FAFC]">{children}</strong>;
     case 'i':
     case 'em':
       return <em key={key} className="italic">{children}</em>;
@@ -105,13 +100,13 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
       return <s key={key} className="line-through opacity-80">{children}</s>;
     case 'ol':
       return (
-        <ol key={key} className="list-decimal list-outside ml-5 sm:ml-6 my-1.5 space-y-0.5 text-stone-800 dark:text-stone-200">
+        <ol key={key} className="list-decimal list-outside ml-5 sm:ml-6 my-1.5 space-y-0.5 text-[#0F1420] dark:text-[#F8FAFC]">
           {children}
         </ol>
       );
     case 'ul':
       return (
-        <ul key={key} className="list-disc list-outside ml-5 sm:ml-6 my-1.5 space-y-0.5 text-stone-800 dark:text-stone-200">
+        <ul key={key} className="list-disc list-outside ml-5 sm:ml-6 my-1.5 space-y-0.5 text-[#0F1420] dark:text-[#F8FAFC]">
           {children}
         </ul>
       );
@@ -133,7 +128,7 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-emerald-700 dark:text-emerald-400 underline hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors font-medium break-all"
+          className="text-[#46558F] dark:text-[#9FB0EC] underline underline-offset-2 hover:text-[#1C2754] dark:hover:text-[#E8EEFF] transition-micro font-medium break-all"
         >
           {children}
         </a>
@@ -146,18 +141,6 @@ function domNodeToReact(node: Node, key: string, inline: boolean): React.ReactNo
   }
 }
 
-/**
- * FormattedText: Safely renders rich text formatting from Google Calendar iCal feeds and user notes.
- * Supports:
- * - Bold (<b>, <strong>, *bold*)
- * - Italic (<i>, <em>, _italic_)
- * - Underline (<u>)
- * - Strikethrough (<s>, <del>, ~strike~)
- * - Lists (<ol><li>, <ul><li>) with proper Tailwind numbers and bullets
- * - Nested tags (<b><i><u>...</u></i></b>)
- * - Line breaks (<br>, newlines)
- * - External safe links (<a>)
- */
 export const FormattedText: React.FC<FormattedTextProps> = ({
   content,
   className = '',
@@ -168,13 +151,11 @@ export const FormattedText: React.FC<FormattedTextProps> = ({
 
     let normalized = normalizeFoldedTags(content);
 
-    // If string has newlines but no <br> or block tags, convert newlines to <br />
     const hasHtmlBlockTags = /<(?:br|p|div|ol|ul|li)\b/i.test(normalized);
     if (!hasHtmlBlockTags && /\n/.test(normalized)) {
       normalized = normalized.replace(/\r?\n/g, '<br />');
     }
 
-    // Markdown conversion for common formatting if entered in plain text
     normalized = normalized
       .replace(/(^|[^\w*])\*\*([^*\n\r]+?)\*\*([^\w*]|$)/g, '$1<strong>$2</strong>$3')
       .replace(/(^|[^\w*])\*([^*\n\r]+?)\*([^\w*]|$)/g, '$1<strong>$2</strong>$3')

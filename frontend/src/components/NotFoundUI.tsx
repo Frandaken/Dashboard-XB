@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Compass, ArrowLeft, Sun, Moon, Sparkles, Menu, Calendar, ShieldAlert, FerrisWheel } from 'lucide-react';
+import { Home, Sun, Moon, Menu, Calendar, FerrisWheel, ChevronRight } from 'lucide-react';
 
 interface NotFoundUIProps {
   onGoHome: () => void;
@@ -17,34 +17,38 @@ export const NotFoundUI: React.FC<NotFoundUIProps> = ({
   currentPath = typeof window !== 'undefined' ? window.location.pathname : '/404'
 }) => {
   return (
-    <div className="min-h-screen w-full bg-[#FAF7F2] dark:bg-black text-[#1C1917] dark:text-[#F8FAFC] flex flex-col font-sans transition-colors duration-200">
-      {/* Top Navbar */}
-      <header className="w-full border-b border-[#D8D2C5] dark:border-[#222222] bg-white/80 dark:bg-[#0A0A0A]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3 cursor-pointer select-none" onClick={onGoHome}>
+    <div className="min-h-screen w-full bg-[#F4F6FA] dark:bg-[#0E1118] text-[#0F1420] dark:text-[#F8FAFC] flex flex-col font-sans transition-colors duration-200">
+      {/* Top Bar */}
+      <header className="w-full border-b border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="flex items-center gap-3 text-left cursor-pointer rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F] dark:focus-visible:ring-[#9FB0EC]"
+        >
           <img
             src="/icon.png"
             alt="Logo Kelas XB"
-            className="w-8 h-8 rounded-lg object-cover shadow-2xs border border-[#D8D2C5] dark:border-[#262626]"
+            className="w-8 h-8 rounded-lg object-cover border border-[#CBD3E4] dark:border-[#2E374E] flex-shrink-0"
           />
-          <div>
-            <h1 className="font-display font-bold text-sm sm:text-base text-stone-900 dark:text-white leading-tight">
-              Dashboard Kelas XB
-            </h1>
-            <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              SMA Putra Nirmala • Kelas XB
-            </p>
-          </div>
-        </div>
+          <span className="font-editorial font-semibold text-base sm:text-lg text-[#0F1420] dark:text-[#F8FAFC] whitespace-nowrap">
+            Jadwal Kelas XB
+          </span>
+        </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           {onToggleDarkMode && (
             <button
               type="button"
               onClick={onToggleDarkMode}
-              aria-label={darkMode ? 'Beralih ke mode terang' : 'Beralih ke mode gelap (OLED Black)'}
-              className="w-9 h-9 rounded-lg border border-[#D8D2C5] dark:border-[#262626] bg-white dark:bg-[#121212] hover:bg-stone-100 dark:hover:bg-[#1C1C1C] flex items-center justify-center text-stone-700 dark:text-stone-200 transition cursor-pointer"
+              aria-label={darkMode ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+              title={darkMode ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              className="w-9 h-9 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] flex items-center justify-center text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer"
             >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-600" />}
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#1C2754]" />
+              )}
             </button>
           )}
 
@@ -52,90 +56,86 @@ export const NotFoundUI: React.FC<NotFoundUIProps> = ({
             <button
               type="button"
               onClick={onOpenMenu}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D2C5] dark:border-[#262626] bg-white dark:bg-[#121212] hover:bg-stone-100 dark:hover:bg-[#1C1C1C] text-xs font-semibold text-stone-800 dark:text-stone-200 transition cursor-pointer"
+              className="h-9 px-3.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] text-xs font-semibold text-[#0F1420] dark:text-[#F8FAFC] transition-micro cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Menu className="w-4 h-4" />
-              <span className="hidden sm:inline">Menu</span>
+              <span>Menu</span>
             </button>
           )}
         </div>
       </header>
 
-      {/* Main 404 Content Container */}
+      {/* Main 404 Editorial Sheet */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8">
-        <div className="w-full max-w-xl bg-white dark:bg-[#0A0A0A] border border-[#D8D2C5] dark:border-[#222222] rounded-2xl p-6 sm:p-10 shadow-lg text-center flex flex-col items-center animate-fade-in">
-          {/* Animated 404 Badge */}
-          <div className="relative mb-6">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-50 dark:bg-[#071F14] border border-emerald-200 dark:border-[#0E492B] flex items-center justify-center text-emerald-700 dark:text-[#34D399] shadow-inner">
-              <Compass className="w-10 h-10 sm:w-12 sm:h-12 animate-pulse" />
+        <div className="w-full max-w-xl bg-white dark:bg-[#161B27] border border-[#CBD3E4] dark:border-[#2E374E] rounded-2xl overflow-hidden animate-fade-in">
+          <div className="p-6 sm:p-8 space-y-5">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold tabular-nums text-[#46558F] dark:text-[#9FB0EC]">
+                Kesalahan 404
+              </p>
+              <h1 className="font-editorial font-semibold text-2xl sm:text-3xl text-[#0F1420] dark:text-[#F8FAFC] tracking-tight text-balance leading-tight">
+                Halaman tidak ditemukan
+              </h1>
+              <p className="text-sm sm:text-base text-[#3B4459] dark:text-[#C3CCDF] leading-relaxed max-w-prose">
+                Tautan yang dibuka tidak tersedia atau sudah dipindahkan. Kembali ke beranda untuk melihat jadwal pelajaran dan agenda Kelas XB hari ini.
+              </p>
             </div>
-            <span className="absolute -top-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#DC2626] text-white shadow-xs">
-              404
-            </span>
-          </div>
 
-          {/* Big Error Title */}
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-stone-900 dark:text-white tracking-tight">
-            Halaman Tidak Ditemukan
-          </h2>
-
-          <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 mt-3 max-w-md leading-relaxed">
-            Tautan yang Anda akses tidak tersedia atau telah dipindahkan ke alamat lain dalam sistem Dashboard Kelas XB.
-          </p>
-
-          {/* Requested Path display */}
-          {currentPath && (
-            <div className="mt-4 px-3.5 py-1.5 rounded-lg bg-stone-100 dark:bg-[#121212] border border-stone-200 dark:border-[#222222] text-xs font-mono text-stone-700 dark:text-stone-300 break-all max-w-full">
-              <span className="text-stone-400 dark:text-stone-500 mr-1.5">URL:</span>
-              <span className="font-semibold text-rose-600 dark:text-rose-400">{currentPath}</span>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={onGoHome}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#2C4E3A] hover:bg-[#233F2E] text-white font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2C4E3A]"
-            >
-              <Home className="w-4 h-4" />
-              <span>Kembali ke Beranda</span>
-            </button>
-
-            {onOpenMenu && (
-              <button
-                type="button"
-                onClick={onOpenMenu}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl border border-[#D8D2C5] dark:border-[#262626] bg-stone-50 dark:bg-[#121212] hover:bg-stone-100 dark:hover:bg-[#1C1C1C] text-stone-800 dark:text-stone-200 font-semibold text-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Buka Alat & Fitur</span>
-              </button>
+            {currentPath && (
+              <div className="px-3.5 py-2.5 rounded-lg bg-[#F4F6FA] dark:bg-[#1D2333] border border-[#CBD3E4] dark:border-[#2E374E] text-xs text-[#3B4459] dark:text-[#C3CCDF] break-all">
+                <span className="font-medium mr-1.5">Alamat diminta:</span>
+                <span className="font-semibold text-[#9F1239] dark:text-[#FDA4AF]">{currentPath}</span>
+              </div>
             )}
-          </div>
 
-          {/* Quick Links Card */}
-          <div className="mt-10 pt-6 border-t border-[#D8D2C5]/70 dark:border-[#1E1E1E] w-full text-left">
-            <p className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-3">
-              Mungkin Anda Sedang Mencari:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={onGoHome}
-                className="p-3 rounded-xl border border-[#D8D2C5] dark:border-[#222222] bg-[#FAF7F2] dark:bg-[#0D0D0D] hover:bg-stone-100 dark:hover:bg-[#161616] text-left transition cursor-pointer flex items-center gap-2.5 group"
+                className="px-5 py-2.5 rounded-lg bg-[#46558F] hover:bg-[#3A477A] dark:bg-[#5969A4] dark:hover:bg-[#6A7BB8] text-white font-semibold text-sm transition-micro inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-[#082819] text-[#14532D] dark:text-[#34D399] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                  <Calendar className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                    Jadwal Pelajaran
+                <Home className="w-4 h-4" />
+                <span>Kembali ke Beranda</span>
+              </button>
+
+              {onOpenMenu && (
+                <button
+                  type="button"
+                  onClick={onOpenMenu}
+                  className="px-5 py-2.5 rounded-lg border border-[#CBD3E4] dark:border-[#2E374E] bg-[#F4F6FA] dark:bg-[#1D2333] hover:bg-[#E8EDF9] dark:hover:bg-[#222B4A] text-[#0F1420] dark:text-[#F8FAFC] font-semibold text-sm transition-micro inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                >
+                  <Menu className="w-4 h-4 text-[#46558F] dark:text-[#9FB0EC]" />
+                  <span>Buka Menu Kelas</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Hairline-divided Quick Navigation */}
+          <div className="border-t border-[#CBD3E4] dark:border-[#2E374E] bg-[#F8FAFD] dark:bg-[#121621]">
+            <p className="px-6 sm:px-8 pt-3.5 pb-2 text-xs font-semibold text-[#3B4459] dark:text-[#C3CCDF]">
+              Akses cepat
+            </p>
+            <div className="divide-y divide-[#DCE2EF] dark:divide-[#252D40] border-t border-[#DCE2EF] dark:border-[#252D40]">
+              <button
+                type="button"
+                onClick={onGoHome}
+                className="w-full px-6 sm:px-8 py-3.5 bg-white dark:bg-[#161B27] hover:bg-[#F3F5F9] dark:hover:bg-[#1D2333] text-left transition-micro cursor-pointer flex items-center justify-between gap-3 group"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#B4C3F5] border border-[#C3CEE9] dark:border-[#39487A] flex items-center justify-center flex-shrink-0">
+                    <Calendar className="w-4 h-4" />
                   </div>
-                  <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                    Agenda harian, JP, &amp; tugas
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0F1420] dark:text-[#F8FAFC] group-hover:text-[#46558F] dark:group-hover:text-[#9FB0EC] transition-micro">
+                      Jadwal Pelajaran
+                    </div>
+                    <div className="text-xs text-[#3B4459] dark:text-[#C3CCDF]">
+                      Mata pelajaran, jam belajar, piket, dan tugas harian
+                    </div>
                   </div>
                 </div>
+                <ChevronRight className="w-4 h-4 text-[#4A556E] dark:text-[#A5B1CA] group-hover:text-[#46558F] dark:group-hover:text-[#9FB0EC] flex-shrink-0" />
               </button>
 
               <button
@@ -144,19 +144,22 @@ export const NotFoundUI: React.FC<NotFoundUIProps> = ({
                   onGoHome();
                   if (onOpenMenu) setTimeout(onOpenMenu, 150);
                 }}
-                className="p-3 rounded-xl border border-[#D8D2C5] dark:border-[#222222] bg-[#FAF7F2] dark:bg-[#0D0D0D] hover:bg-stone-100 dark:hover:bg-[#161616] text-left transition cursor-pointer flex items-center gap-2.5 group"
+                className="w-full px-6 sm:px-8 py-3.5 bg-white dark:bg-[#161B27] hover:bg-[#F3F5F9] dark:hover:bg-[#1D2333] text-left transition-micro cursor-pointer flex items-center justify-between gap-3 group"
               >
-                <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-[#2A1D05] text-amber-900 dark:text-amber-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                  <FerrisWheel className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                    Wheel of Names & Kelompok
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#E6F2EC] dark:bg-[#132B21] text-[#1E4335] dark:text-[#6EE7B7] border border-[#BBD8C9] dark:border-[#24523E] flex items-center justify-center flex-shrink-0">
+                    <FerrisWheel className="w-4 h-4" />
                   </div>
-                  <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                    Pengacak nama & tim acak
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0F1420] dark:text-[#F8FAFC] group-hover:text-[#46558F] dark:group-hover:text-[#9FB0EC] transition-micro">
+                      Alat Kelas &amp; Kelompok
+                    </div>
+                    <div className="text-xs text-[#3B4459] dark:text-[#C3CCDF]">
+                      Roda Putar Siswa, pembagian kelompok, dan Buku Kas
+                    </div>
                   </div>
                 </div>
+                <ChevronRight className="w-4 h-4 text-[#4A556E] dark:text-[#A5B1CA] group-hover:text-[#46558F] dark:group-hover:text-[#9FB0EC] flex-shrink-0" />
               </button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { PeriodItem, IceBreakingSchedule } from '../types';
+import { PeriodItem } from '../types';
 
 export interface LessonSessionInfo {
   startTime: string; // e.g. "13:00"
@@ -90,36 +90,4 @@ export function getCurrentWIBTimeHHMM(): string {
     const minutes = d.getUTCMinutes().toString().padStart(2, '0');
     return `${hours}:${minutes}`;
   }
-}
-
-/**
- * Determines if Ice Breaking panel should be actively displayed right now based on:
- * - Current day matching the scheduled Ice Breaking date
- * - Current real-time clock strictly inside the first lesson session (startTime <= now <= endTime)
- */
-export function isIceBreakingActiveNow(
-  todayISO: string,
-  schedule: IceBreakingSchedule | undefined,
-  pelajaranList?: PeriodItem[]
-): {
-  isActive: boolean;
-  session: LessonSessionInfo | null;
-  currentTime: string;
-} {
-  const currentTime = getCurrentWIBTimeHHMM();
-
-  if (!schedule || schedule.isoDate !== todayISO) {
-    return { isActive: false, session: null, currentTime };
-  }
-
-  // Only active if there are officers assigned (or schedule defined)
-  const session = getFirstLessonSession(schedule.isoDate, schedule.pelajaranPertama, pelajaranList);
-
-  const isActive = currentTime >= session.startTime && currentTime <= session.endTime;
-
-  return {
-    isActive,
-    session,
-    currentTime
-  };
 }

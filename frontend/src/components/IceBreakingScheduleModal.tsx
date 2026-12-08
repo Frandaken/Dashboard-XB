@@ -199,7 +199,7 @@ export const IceBreakingScheduleModal: React.FC<IceBreakingScheduleModalProps> =
                     key={item.isoDate}
                     className={`px-4 py-3.5 transition-micro ${
                       isToday
-                        ? 'bg-[#E6F2EC]/70 dark:bg-[#132B21]/75 border-l-4 border-l-[#1E4335] dark:border-l-[#6EE7B7]'
+                        ? 'bg-[#E6F2EC]/80 dark:bg-[#132B21]/80'
                         : 'hover:bg-[#F4F6FA] dark:hover:bg-[#1D2333]/70'
                     }`}
                   >

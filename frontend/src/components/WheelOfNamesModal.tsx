@@ -751,7 +751,7 @@ export const WheelOfNamesModal: React.FC<WheelOfNamesModalProps> = ({
             <div className="relative flex items-center justify-center w-full flex-1 min-h-0 max-h-[calc(100%-88px)] py-1">
               <div
                 className={`relative aspect-square h-full max-h-[min(58vh,440px)] sm:max-h-[min(72vh,640px)] max-w-full flex items-center justify-center cursor-pointer select-none transition-transform duration-100 ${
-                  isSpinning || isWaitingWinner ? 'pointer-events-none' : 'hover:scale-[1.01] active:scale-[0.99]'
+                  isSpinning || isWaitingWinner ? 'pointer-events-none' : 'active:scale-[0.99]'
                 }`}
                 onClick={handleSpin}
                 title={isSpinning ? 'Sedang memutar...' : isWaitingWinner ? 'Menentukan hasil...' : 'Klik untuk memutar roda'}

@@ -46,12 +46,12 @@ import { parseCSV, parseDoaRows, parseMbgRows, parsePiketRows, parseIceBreakingR
 import { parsePelajaranICS, parseBirthdayICS } from './utils/icalParser';
 import { buildSitatibActivitiesByDate, sortSitatibAnnouncementsByNearestDate } from './utils/sitatibUtils';
 import { buildWebsiteAgendaByDate, mergeWebsiteAgendaByDate } from './utils/websiteAgendaUtils';
-import { DEMO_CSV, DOW_ID, MONTH_ID } from './constants/demoData';
+import { DEMO_CSV, MONTH_ID } from './constants/demoData';
 import { KAS_DEMO_CSV } from './constants/kasDemoData';
 import { getWIBDateParts, parseISODateParts, stepISODate } from './utils/dateUtils';
 import { getCurrentWIBTimeHHMM } from './utils/iceBreakingUtils';
 import { isTaskTimePassed, getUpcomingDeadlines } from './utils/taskUtils';
-import { formatWeeklySummary, formatDailySummary, copyTextToClipboard } from './utils/summaryFormatter';
+import { formatDailySummary, copyTextToClipboard } from './utils/summaryFormatter';
 import { triggerHaptic } from './utils/haptics';
 
 export default function App() {
@@ -193,29 +193,94 @@ export default function App() {
     return getWIBDateParts();
   }, []);
 
-  // 5 Menit Sebelum Jam Selanjutnya Dimulai: Pop up kecil di bagian atas auto close setelah 5 detik
+  const activeNoticeRef = useRef<NextLessonInfo | null>(null);
+  const shownPopupsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    activeNoticeRef.current = nextLessonNotice;
+  }, [nextLessonNotice]);
+
+  const handleCloseNextLessonNotice = useCallback(() => {
+    setNextLessonNotice(null);
+  }, []);
+
+  // Pengingat 10, 5, dan 2 menit sebelum acara terjadwal (Pelajaran, Kegiatan SITATIB, Agenda Sekolah)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const checkNextLesson = () => {
-      const todaySchedule = dataStore.pelajaranByDate[todayWIB.iso] || [];
-      if (todaySchedule.length === 0) return;
+    const parseStartMinutes = (timeText?: string): number | null => {
+      if (!timeText) return null;
+      const match = timeText.match(/(\d{1,2})[:.](\d{2})/);
+      if (!match) return null;
+      const h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+        return null;
+      }
+      return h * 60 + m;
+    };
 
+    const hasShownPopup = (key: string): boolean => {
+      if (shownPopupsRef.current.has(key)) return true;
+      try {
+        return sessionStorage.getItem(key) === 'true';
+      } catch {
+        return false;
+      }
+    };
+
+    const markShownPopup = (key: string) => {
+      shownPopupsRef.current.add(key);
+      try {
+        sessionStorage.setItem(key, 'true');
+      } catch {
+        // Ignore storage quota or restricted iframe errors
+      }
+    };
+
+    const checkScheduledEventReminders = () => {
+      // Jangan menimpa popup yang sedang aktif ditampilkan
+      if (activeNoticeRef.current) return;
+
+      // Selalu baca tanggal & waktu WIB terbaru agar tetap akurat meski tab terbuka melewati tengah malam
       const nowParts = getWIBDateParts();
-      const [nowH, nowM] = nowParts.timeStr.split(':').map(Number);
-      const nowTotalMin = nowH * 60 + nowM;
+      const [rawH = 0, rawM = 0, rawS = 0] = nowParts.timeStr.split(':').map(Number);
+      const nowTotalSec = (rawH % 24) * 3600 + rawM * 60 + rawS;
+      const todayIso = nowParts.iso;
+      const isFriday = nowParts.dowName.toLowerCase().includes('jumat');
 
-      const isFriday = todayWIB.dowName.toLowerCase().includes('jumat');
+      interface TimedEventCandidate {
+        id: string;
+        lessonName: string;
+        sessionNumber: number | string;
+        timeStr: string;
+        startSec: number;
+        categoryLabel: string;
+        subtitle: string;
+        location?: string;
+      }
+
+      const candidates: TimedEventCandidate[] = [];
+      const seenCandidateKeys = new Set<string>();
+
+      const pushCandidate = (cand: TimedEventCandidate) => {
+        const dedupKey = `${cand.startSec}_${cand.lessonName.toLowerCase().trim()}`;
+        if (seenCandidateKeys.has(dedupKey)) return;
+        seenCandidateKeys.add(dedupKey);
+        candidates.push(cand);
+      };
+
+      // 1. Jadwal Pelajaran hari ini
+      const todaySchedule = dataStore.pelajaranByDate[todayIso] || [];
       let academicCounter = 0;
-
       for (let idx = 0; idx < todaySchedule.length; idx++) {
         const period = todaySchedule[idx];
         if (!period.time || !period.cleanName) continue;
 
-        const isNonAcademicFriday = isFriday && (
-          period.cleanName.toLowerCase().includes('literasi') ||
-          period.cleanName.toLowerCase().includes('senam')
-        );
+        const isNonAcademicFriday =
+          isFriday &&
+          (period.cleanName.toLowerCase().includes('literasi') ||
+            period.cleanName.toLowerCase().includes('senam'));
 
         let sessionNumber: number | string = idx + 1;
         if (isFriday) {
@@ -227,34 +292,110 @@ export default function App() {
           }
         }
 
-        const match = period.time.match(/(\d{1,2}):(\d{2})/);
-        if (!match) continue;
-        const startH = parseInt(match[1], 10);
-        const startM = parseInt(match[2], 10);
-        const startTotalMin = startH * 60 + startM;
-        const diff = startTotalMin - nowTotalMin;
+        const startMin = parseStartMinutes(period.time);
+        if (startMin === null) continue;
 
-        // Tampilkan tepat saat 5 menit sebelum jam selanjutnya dimulai (diff <= 5 dan diff > 0)
-        if (diff <= 5 && diff > 0) {
-          const storageKey = `next_lesson_popup_${todayWIB.iso}_${period.cleanName}_${period.time}`;
-          if (!sessionStorage.getItem(storageKey)) {
-            sessionStorage.setItem(storageKey, 'true');
-            setNextLessonNotice({
-              lessonName: period.cleanName,
-              sessionNumber,
-              timeStr: period.time,
-              minutesRemaining: diff
-            });
-            break;
-          }
+        pushCandidate({
+          id: `pelajaran_${period.cleanName}_${period.time}`,
+          lessonName: period.cleanName,
+          sessionNumber,
+          timeStr: period.time,
+          startSec: startMin * 60,
+          categoryLabel: sessionNumber === 0 ? 'Pembiasaan Pagi' : 'Pelajaran Berikutnya',
+          subtitle: sessionNumber === 0 ? 'Pembiasaan' : `Jam ke-${sessionNumber}`,
+          location: period.location
+        });
+      }
+
+      // 2. Kegiatan Kelas SITATIB hari ini (yang memiliki jam mulai)
+      const todaySitatib = dataStore.sitatibActivitiesByDate?.[todayIso] || [];
+      for (const act of todaySitatib) {
+        const startMin = parseStartMinutes(act.timeLabel);
+        if (startMin === null || !act.title) continue;
+        pushCandidate({
+          id: `sitatib_${act.id || act.title}_${act.timeLabel}`,
+          lessonName: act.title,
+          sessionNumber: 'Kegiatan',
+          timeStr: act.timeLabel || '',
+          startSec: startMin * 60,
+          categoryLabel: 'Kegiatan SITATIB',
+          subtitle: act.organizer || act.className || 'Kegiatan Kelas'
+        });
+      }
+
+      // 3. Agenda Website Sekolah hari ini (yang memiliki jam mulai)
+      const todayWebsiteAgenda = dataStore.websiteAgendaByDate?.[todayIso] || [];
+      for (const item of todayWebsiteAgenda) {
+        const startMin = parseStartMinutes(item.timeLabel);
+        if (startMin === null || !item.title) continue;
+        pushCandidate({
+          id: `web_${item.id || item.title}_${item.timeLabel}`,
+          lessonName: item.title,
+          sessionNumber: 'Agenda',
+          timeStr: item.timeLabel || '',
+          startSec: startMin * 60,
+          categoryLabel: 'Agenda Sekolah',
+          subtitle: item.category || 'SMA Putra Nirmala'
+        });
+      }
+
+      if (candidates.length === 0) return;
+
+      // Urutkan dari acara yang paling dekat waktunya
+      candidates.sort((a, b) => a.startSec - b.startSec);
+
+      for (const candidate of candidates) {
+        const diffSec = candidate.startSec - nowTotalSec;
+        if (diffSec <= 0 || diffSec > 10 * 60) continue;
+
+        // Tiga tonggak pengingat: 10 menit (301..600 dtk), 5 menit (121..300 dtk), 2 menit (1..120 dtk)
+        let milestone: 10 | 5 | 2;
+        if (diffSec <= 2 * 60) {
+          milestone = 2;
+        } else if (diffSec <= 5 * 60) {
+          milestone = 5;
+        } else {
+          milestone = 10;
+        }
+
+        const storageKey = `next_lesson_popup_${todayIso}_${candidate.id}_${milestone}m`;
+        if (!hasShownPopup(storageKey)) {
+          markShownPopup(storageKey);
+          const minutesRemaining = Math.max(1, Math.ceil(diffSec / 60));
+          setNextLessonNotice({
+            lessonName: candidate.lessonName,
+            sessionNumber: candidate.sessionNumber,
+            timeStr: candidate.timeStr,
+            minutesRemaining,
+            milestone,
+            categoryLabel: candidate.categoryLabel,
+            subtitle: candidate.subtitle,
+            location: candidate.location,
+            triggerKey: storageKey
+          });
+          break;
         }
       }
     };
 
-    checkNextLesson();
-    const interval = setInterval(checkNextLesson, 10000); // periksa setiap 10 detik
-    return () => clearInterval(interval);
-  }, [dataStore.pelajaranByDate, todayWIB.iso, todayWIB.dowName]);
+    checkScheduledEventReminders();
+    const interval = setInterval(checkScheduledEventReminders, 5000); // periksa setiap 5 detik
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkScheduledEventReminders();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [
+    dataStore.pelajaranByDate,
+    dataStore.sitatibActivitiesByDate,
+    dataStore.websiteAgendaByDate
+  ]);
 
   // Compute default active school date:
   // On weekend:
@@ -1074,11 +1215,11 @@ export default function App() {
 
   const sitatibBadgeText = useMemo(() => {
     if (!sitatibData) return 'Pasal, Agenda & Info';
-    if (!sitatibData.configured) return 'Perlu Env Server';
+    if (!sitatibData.configured) return 'Belum tersambung';
     const annCount = sitatibData.announcements?.length ?? 0;
     const actCount = sitatibData.activities?.length ?? 0;
     const ruleCount = sitatibData.rules?.length ?? 0;
-    if (actCount > 0 && annCount > 0) return `${annCount} Info · ${actCount} Kegiatan`;
+    if (actCount > 0 && annCount > 0) return `${annCount} Info, ${actCount} Kegiatan`;
     if (actCount > 0) return `${actCount} Kegiatan`;
     if (annCount > 0) return `${annCount} Pengumuman`;
     if (ruleCount > 0) return `${ruleCount} Pasal`;
@@ -1330,23 +1471,15 @@ export default function App() {
     return ok;
   }, [activeISO, todayWIB.iso, activeDoa, activePelajaran, dataStore.tasksByDate, activeEventNotices, activeSitatibActivities, activeWebsiteAgenda, activePiket, activeMbg, activeIceBreaking, activeBirthdays]);
 
-  const handleCopyWeeklySummary = useCallback(async () => {
-    const text = formatWeeklySummary({
-      baseIso: activeISO || todayWIB.iso,
-      store: dataStore
-    });
-    return await copyTextToClipboard(text);
-  }, [activeISO, todayWIB.iso, dataStore]);
-
   if (is404) {
     return (
       <>
         <TopLoadingBar isLoading={isSyncing} progress={syncProgress} />
 
-        {/* 5-minute pre-lesson in-app toast popup (auto closes after 5 seconds) */}
+        {/* Pre-event reminder popup (10, 5, and 2 minutes before scheduled events) */}
         <NextLessonToast
           info={nextLessonNotice}
-          onClose={() => setNextLessonNotice(null)}
+          onClose={handleCloseNextLessonNotice}
         />
 
         <NotFoundUI
@@ -1368,13 +1501,8 @@ export default function App() {
           onOpenNotifications={() => setIsNotificationModalOpen(true)}
           hasNotificationActive={isNotificationActive}
           onOpenKasMurid={() => setIsKasModalOpen(true)}
-          onJumpToToday={() => {
-            handleGoHome();
-            handleJumpToToday();
-          }}
           darkMode={darkMode}
           onToggleDarkMode={toggleDarkMode}
-          onOpenWeeklyExport={() => setIsWeeklyExportOpen(true)}
           onOpenSiswa={() => setIsSiswaModalOpen(true)}
           onOpenSettings={() => setIsSettingsModalOpen(true)}
           onOpenSitatib={() =>
@@ -1541,10 +1669,10 @@ export default function App() {
         onManualTrigger={triggerRefresh}
       />
 
-      {/* 5-minute pre-lesson in-app toast popup (auto closes after 5 seconds) */}
+      {/* Pre-event reminder popup (10, 5, and 2 minutes before scheduled events) */}
       <NextLessonToast
         info={nextLessonNotice}
-        onClose={() => setNextLessonNotice(null)}
+        onClose={handleCloseNextLessonNotice}
       />
 
       <div
@@ -1994,10 +2122,8 @@ export default function App() {
             onOpenNotifications={() => setIsNotificationModalOpen(true)}
             hasNotificationActive={isNotificationActive}
             onOpenKasMurid={() => setIsKasModalOpen(true)}
-            onJumpToToday={handleJumpToToday}
             darkMode={darkMode}
             onToggleDarkMode={toggleDarkMode}
-            onOpenWeeklyExport={() => setIsWeeklyExportOpen(true)}
             onOpenSiswa={() => setIsSiswaModalOpen(true)}
             onOpenSettings={() => setIsSettingsModalOpen(true)}
             onOpenSitatib={() =>

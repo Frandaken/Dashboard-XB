@@ -14,23 +14,26 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
 }) => {
   const styles = {
     error: {
-      bg: 'bg-rose-50 dark:bg-[#1A0507] border-rose-200 dark:border-[#4A1015] text-rose-800 dark:text-[#FDA4AF]',
-      icon: <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
+      bg: 'bg-[#FFF1F2] dark:bg-[#2A1219] border-[#FECDD3] dark:border-[#6B1D30] text-[#9F1239] dark:text-[#FDA4AF]',
+      close: 'hover:bg-[#FFE4E6] dark:hover:bg-[#3F1A24] text-[#9F1239] dark:text-[#FDA4AF]',
+      icon: <AlertTriangle className="w-4 h-4 flex-shrink-0" />
     },
     success: {
-      bg: 'bg-emerald-50 dark:bg-[#071F14] border-emerald-200 dark:border-[#0E492B] text-emerald-800 dark:text-[#6EE7B7]',
-      icon: <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+      bg: 'bg-[#E6F2EC] dark:bg-[#132B21] border-[#BBD8C9] dark:border-[#24523E] text-[#1E4335] dark:text-[#6EE7B7]',
+      close: 'hover:bg-[#D5E9DF] dark:hover:bg-[#1A392C] text-[#1E4335] dark:text-[#6EE7B7]',
+      icon: <CheckCircle className="w-4 h-4 flex-shrink-0" />
     },
     loading: {
-      bg: 'bg-amber-50 dark:bg-[#1C1508] border-amber-200 dark:border-[#4D380E] text-amber-800 dark:text-[#FDE68A]',
-      icon: <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+      bg: 'bg-[#E8EDF9] dark:bg-[#222B4A] border-[#C3CEE9] dark:border-[#39487A] text-[#1C2754] dark:text-[#E8EEFF]',
+      close: 'hover:bg-[#DCE4F7] dark:hover:bg-[#2A365C] text-[#1C2754] dark:text-[#E8EEFF]',
+      icon: <Info className="w-4 h-4 flex-shrink-0" />
     }
   }[type];
 
   return (
     <div
       role="alert"
-      className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-2xs ${styles.bg}`}
+      className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-medium ${styles.bg}`}
     >
       <div className="flex items-center gap-2 min-w-0">
         {styles.icon}
@@ -39,9 +42,10 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
 
       {onDismiss && (
         <button
+          type="button"
           onClick={onDismiss}
-          className="text-stone-400 hover:text-stone-700 p-1 rounded-md transition cursor-pointer"
-          aria-label="Tutup"
+          className={`p-1 rounded-md transition-micro cursor-pointer flex-shrink-0 ${styles.close}`}
+          aria-label="Tutup pemberitahuan"
         >
           <X className="w-4 h-4" />
         </button>
