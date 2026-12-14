@@ -10,6 +10,7 @@ import webpush from 'web-push';
 import { createServer as createViteServer } from 'vite';
 import { RoutineNotificationManager, buildTomorrowNotification } from './serverNotificationService';
 import { sitatibService } from './sitatibService';
+import { NextcloudSeatingStorage } from './nextcloudSeatingService';
 
 try {
   dns.setDefaultResultOrder('ipv4first');
@@ -47,6 +48,8 @@ const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(dataDir, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
+
+const seatingStorage = new NextcloudSeatingStorage(dataDir);
 
 // Serve uploaded receipts and files statically
 app.use('/api/uploads', express.static(UPLOADS_DIR));
@@ -331,6 +334,7 @@ app.get('/api/health', (_req, res) => {
       pelajaranConfigured: Boolean(CALENDAR_FEEDS.pelajaran),
       birthdayConfigured: Boolean(CALENDAR_FEEDS.birthday),
       sitatibConfigured: sitatibService.isConfigured(),
+      nextcloudConfigured: seatingStorage.isNextcloudConfigured(),
       appVersionConfigured: Boolean(appVersion)
     },
     sheetsConfigured: Object.keys(SHEET_FEEDS)
@@ -1461,6 +1465,41 @@ app.get('/api/website-agenda', async (req, res) => {
       months: targetMonths,
       items: [],
       error: err?.message || 'Gagal mengambil data agenda dari website sekolah'
+    });
+  }
+});
+
+// ==========================================
+// Rolling Tempat Duduk Storage (Nextcloud WebDAV + Fail-Safe DATA_DIR)
+// ==========================================
+app.get('/api/seating/current', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  try {
+    const result = await seatingStorage.loadCurrent();
+    return res.json(result);
+  } catch (err: any) {
+    console.error('[Seating] Failed to load current seating chart:', err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: err?.message || 'Gagal memuat denah tempat duduk.'
+    });
+  }
+});
+
+app.post('/api/seating/save', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  try {
+    const result = await seatingStorage.save(req.body);
+    return res.json(result);
+  } catch (err: any) {
+    const msg = err?.message || 'Gagal menyimpan denah tempat duduk.';
+    const isClientError = /tidak valid|wajib diisi|terduplikasi|batas maksimum|berformat PNG/i.test(msg);
+    if (!isClientError) {
+      console.error('[Seating] Failed to save seating chart:', msg);
+    }
+    return res.status(isClientError ? 400 : 500).json({
+      ok: false,
+      error: msg
     });
   }
 });

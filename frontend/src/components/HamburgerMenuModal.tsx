@@ -12,7 +12,8 @@ import {
   Moon,
   Settings,
   FerrisWheel,
-  Scale
+  Scale,
+  LayoutGrid
 } from 'lucide-react';
 import { useAppVersion, APP_RELEASE_STATUS } from '../utils/version';
 
@@ -22,6 +23,7 @@ interface HamburgerMenuModalProps {
   onOpenSongLyrics: () => void;
   onOpenRandomPicker: () => void;
   onOpenGroupGenerator: () => void;
+  onOpenSeatingChart?: () => void;
   onOpenIceBreaking?: () => void;
   onOpenNotifications?: () => void;
   hasNotificationActive?: boolean;
@@ -102,6 +104,7 @@ export const HamburgerMenuModal: React.FC<HamburgerMenuModalProps> = ({
   onOpenSongLyrics,
   onOpenRandomPicker,
   onOpenGroupGenerator,
+  onOpenSeatingChart,
   onOpenIceBreaking,
   onOpenNotifications,
   hasNotificationActive,
@@ -294,6 +297,20 @@ export const HamburgerMenuModal: React.FC<HamburgerMenuModalProps> = ({
                   onOpenGroupGenerator();
                 }}
               />
+
+              {onOpenSeatingChart && (
+                <MenuItemRow
+                  icon={<LayoutGrid className="w-4 h-4" />}
+                  iconTone="slate"
+                  title="Rolling Tempat Duduk"
+                  meta="33 Kursi"
+                  description="Acak, kunci, dan tukar posisi denah 33 meja tunggal Kelas XB."
+                  onClick={() => {
+                    onClose();
+                    onOpenSeatingChart();
+                  }}
+                />
+              )}
 
               <MenuItemRow
                 icon={<PartyPopper className="w-4 h-4" />}

@@ -20,6 +20,7 @@ const DayDetailModal = React.lazy(() => import('./components/DayDetailModal').th
 const AllSongsModal = React.lazy(() => import('./components/AllSongsModal').then(m => ({ default: m.AllSongsModal })));
 const WheelOfNamesModal = React.lazy(() => import('./components/WheelOfNamesModal').then(m => ({ default: m.WheelOfNamesModal })));
 const GroupGeneratorModal = React.lazy(() => import('./components/GroupGeneratorModal').then(m => ({ default: m.GroupGeneratorModal })));
+const SeatingChartModal = React.lazy(() => import('./components/SeatingChartModal').then(m => ({ default: m.SeatingChartModal })));
 const IceBreakingScheduleModal = React.lazy(() => import('./components/IceBreakingScheduleModal').then(m => ({ default: m.IceBreakingScheduleModal })));
 const KasMuridModal = React.lazy(() => import('./components/KasMuridModal').then(m => ({ default: m.KasMuridModal })));
 const WeeklyExportModal = React.lazy(() => import('./components/WeeklyExportModal').then(m => ({ default: m.WeeklyExportModal })));
@@ -551,6 +552,7 @@ export default function App() {
 
   const [isRandomPickerOpen, setIsRandomPickerOpen] = useState<boolean>(false);
   const [isGroupGeneratorOpen, setIsGroupGeneratorOpen] = useState<boolean>(false);
+  const [isSeatingChartOpen, setIsSeatingChartOpen] = useState<boolean>(false);
   const [isKasModalOpen, setIsKasModalOpen] = useState<boolean>(false);
   const [isWeeklyExportOpen, setIsWeeklyExportOpen] = useState<boolean>(false);
   const [isSiswaModalOpen, setIsSiswaModalOpen] = useState<boolean>(false);
@@ -1204,6 +1206,7 @@ export default function App() {
     isSearchOpen ||
     isRandomPickerOpen ||
     isGroupGeneratorOpen ||
+    isSeatingChartOpen ||
     isKasModalOpen ||
     isWeeklyExportOpen ||
     isSiswaModalOpen ||
@@ -1497,6 +1500,7 @@ export default function App() {
           onOpenSongLyrics={() => setIsAllSongsOpen(true)}
           onOpenRandomPicker={() => setIsRandomPickerOpen(true)}
           onOpenGroupGenerator={() => setIsGroupGeneratorOpen(true)}
+          onOpenSeatingChart={() => setIsSeatingChartOpen(true)}
           onOpenIceBreaking={() => setIsIceBreakingModalOpen(true)}
           onOpenNotifications={() => setIsNotificationModalOpen(true)}
           hasNotificationActive={isNotificationActive}
@@ -1541,6 +1545,17 @@ export default function App() {
           darkMode={darkMode}
           onToggleDarkMode={toggleDarkMode}
         />
+
+        {isSeatingChartOpen && (
+          <React.Suspense fallback={null}>
+            <SeatingChartModal
+              isOpen={isSeatingChartOpen}
+              onClose={() => setIsSeatingChartOpen(false)}
+              darkMode={darkMode}
+              onToggleDarkMode={toggleDarkMode}
+            />
+          </React.Suspense>
+        )}
 
         <AllSongsModal
           isOpen={isAllSongsOpen}
@@ -1694,6 +1709,7 @@ export default function App() {
           onOpenKasMurid={() => setIsKasModalOpen(true)}
           onOpenRandomPicker={() => setIsRandomPickerOpen(true)}
           onOpenGroupGenerator={() => setIsGroupGeneratorOpen(true)}
+          onOpenSeatingChart={() => setIsSeatingChartOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
         />
 
@@ -1773,6 +1789,7 @@ export default function App() {
                 hasNotificationActive={isNotificationActive}
                 onOpenRandomPicker={() => setIsRandomPickerOpen(true)}
                 onOpenGroupGenerator={() => setIsGroupGeneratorOpen(true)}
+                onOpenSeatingChart={() => setIsSeatingChartOpen(true)}
                 onOpenSitatib={() =>
                   openSitatibModal(
                     sitatibData?.announcements?.length
@@ -2118,6 +2135,7 @@ export default function App() {
             onOpenSongLyrics={() => setIsAllSongsOpen(true)}
             onOpenRandomPicker={() => setIsRandomPickerOpen(true)}
             onOpenGroupGenerator={() => setIsGroupGeneratorOpen(true)}
+            onOpenSeatingChart={() => setIsSeatingChartOpen(true)}
             onOpenIceBreaking={() => setIsIceBreakingModalOpen(true)}
             onOpenNotifications={() => setIsNotificationModalOpen(true)}
             hasNotificationActive={isNotificationActive}
@@ -2153,6 +2171,16 @@ export default function App() {
           <GroupGeneratorModal
             isOpen={isGroupGeneratorOpen}
             onClose={() => setIsGroupGeneratorOpen(false)}
+            darkMode={darkMode}
+            onToggleDarkMode={toggleDarkMode}
+          />
+        )}
+
+        {/* Rolling Tempat Duduk (33 Single Desks) Modal */}
+        {isSeatingChartOpen && (
+          <SeatingChartModal
+            isOpen={isSeatingChartOpen}
+            onClose={() => setIsSeatingChartOpen(false)}
             darkMode={darkMode}
             onToggleDarkMode={toggleDarkMode}
           />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, Sun, Moon, Bell, Wallet, Users, FerrisWheel, ChevronDown, Search } from 'lucide-react';
+import { Menu, Sun, Moon, Bell, Wallet, Users, FerrisWheel, ChevronDown, Search, LayoutGrid } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { getWIBDateParts, WIBDateInfo } from '../utils/dateUtils';
 import { MONTH_ID } from '../constants/demoData';
@@ -13,6 +13,7 @@ interface HeaderProps {
   onOpenKasMurid?: () => void;
   onOpenRandomPicker?: () => void;
   onOpenGroupGenerator?: () => void;
+  onOpenSeatingChart?: () => void;
   onOpenSearch?: () => void;
 }
 
@@ -25,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenKasMurid,
   onOpenRandomPicker,
   onOpenGroupGenerator,
+  onOpenSeatingChart,
   onOpenSearch
 }) => {
   const [wibInfo, setWibInfo] = useState<WIBDateInfo>(() => getWIBDateParts());
@@ -123,16 +125,16 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Zone 3: Compact Tools & High-Contrast Live WIB Clock */}
       <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        {/* Shortcut Dropdown: Pembagian Kelompok & Spin Wheel */}
-        {(onOpenRandomPicker || onOpenGroupGenerator) && (
+        {/* Shortcut Dropdown: Pembagian Kelompok, Roda Putar & Rolling Tempat Duduk */}
+        {(onOpenRandomPicker || onOpenGroupGenerator || onOpenSeatingChart) && (
           <div className="relative hidden sm:block" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setIsDropdownOpen(prev => !prev)}
               aria-expanded={isDropdownOpen}
               aria-haspopup="true"
-              aria-label="Menu Pembagian Kelompok dan Roda Putar Siswa"
-              title="Pembagian Kelompok dan Roda Putar Siswa"
+              aria-label="Menu Pembagian Kelompok, Roda Putar Siswa, dan Rolling Tempat Duduk"
+              title="Kelompok, Roda Putar, dan Rolling Tempat Duduk"
               className={`h-9 px-2.5 lg:px-3 rounded-lg border flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F] dark:focus-visible:ring-[#9FB0EC] ${
                 isDropdownOpen
                   ? 'bg-[#E8EDF9] dark:bg-[#222B4A] text-[#1C2754] dark:text-[#E8EEFF] border-[#5969A4] dark:border-[#8FA2E6]'
@@ -151,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isDropdownOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-1.5 w-60 rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] shadow-lg p-1.5 space-y-1 z-50 animate-fade-in"
+                className="absolute right-0 top-full mt-1.5 w-64 rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] bg-white dark:bg-[#161B27] shadow-lg p-1.5 space-y-1 z-50 animate-fade-in"
               >
                 {onOpenRandomPicker && (
                   <button
@@ -196,6 +198,30 @@ export const Header: React.FC<HeaderProps> = ({
                       </span>
                       <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] truncate mt-0.5">
                         Bagi tim seimbang dan rata gender
+                      </p>
+                    </div>
+                  </button>
+                )}
+
+                {onOpenSeatingChart && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsDropdownOpen(false);
+                      onOpenSeatingChart();
+                    }}
+                    className="w-full text-left p-2.5 rounded-lg hover:bg-[#ECEFF6] dark:hover:bg-[#1F2638] transition-colors duration-150 flex items-center gap-2.5 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#46558F]"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#E8EDF9] dark:bg-[#222B4A] text-[#46558F] dark:text-[#9FB0EC] border border-[#CBD3E4] dark:border-[#344068] flex items-center justify-center flex-shrink-0">
+                      <LayoutGrid className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs sm:text-sm font-bold text-[#0F1420] dark:text-[#F8FAFC] block leading-tight">
+                        Rolling Tempat Duduk
+                      </span>
+                      <p className="text-xs text-[#3B4459] dark:text-[#C3CCDF] truncate mt-0.5">
+                        Acak &amp; tukar denah 33 kursi kelas
                       </p>
                     </div>
                   </button>

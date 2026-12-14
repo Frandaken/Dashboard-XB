@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Users, FerrisWheel, Search, Wallet, Bell, Sun, Moon, Download, Smartphone, X, ChevronDown, Check, Scale } from 'lucide-react';
+import { Users, FerrisWheel, Search, Wallet, Bell, Sun, Moon, Download, Smartphone, X, ChevronDown, Check, Scale, LayoutGrid } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface MobileQuickActionsProps {
@@ -9,6 +9,7 @@ interface MobileQuickActionsProps {
   hasNotificationActive?: boolean;
   onOpenRandomPicker?: () => void;
   onOpenGroupGenerator?: () => void;
+  onOpenSeatingChart?: () => void;
   onOpenSitatib?: () => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
@@ -22,6 +23,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   hasNotificationActive,
   onOpenRandomPicker,
   onOpenGroupGenerator,
+  onOpenSeatingChart,
   onOpenSitatib,
   darkMode,
   onToggleDarkMode,
@@ -111,6 +113,24 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-[#0F1420] dark:text-[#F8FAFC]">Bagi Kelompok</div>
                     <div className="text-[11px] text-[#3B4459] dark:text-[#C3CCDF]">Rata gender dan seimbang</div>
+                  </div>
+                </button>
+              )}
+              {onOpenSeatingChart && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    onOpenSeatingChart();
+                  }}
+                  className="w-full text-left p-2 rounded-lg hover:bg-[#ECEFF6] dark:hover:bg-[#1D2333] flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-[#E8EDF9] dark:bg-[#222B4A] text-[#46558F] dark:text-[#9FB0EC] border border-[#CBD3E4] dark:border-[#344068] flex items-center justify-center flex-shrink-0">
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#0F1420] dark:text-[#F8FAFC]">Rolling Tempat Duduk</div>
+                    <div className="text-[11px] text-[#3B4459] dark:text-[#C3CCDF]">Acak &amp; tukar 33 kursi</div>
                   </div>
                 </button>
               )}
