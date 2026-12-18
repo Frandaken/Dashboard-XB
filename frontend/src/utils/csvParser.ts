@@ -1,4 +1,4 @@
-import { DoaSchedule, MbgSchedule, PiketSchedule, IceBreakingSchedule } from '../types';
+import { DoaSchedule, LearningStatus, MbgSchedule, PiketSchedule, IceBreakingSchedule } from '../types';
 import { getWIBDateParts } from './dateUtils';
 
 export function parseCSV(text: string): Record<string, string>[] {
@@ -123,6 +123,24 @@ export function resolveRowISODate(
   return { primaryIso: origIso, originalIso: origIso, formattedTanggal: currentRaw };
 }
 
+export function normalizeLearningStatus(raw?: string): { status: LearningStatus; label: string } {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed === '-' || /^(normal|kbm|tatap muka|ptm)$/i.test(trimmed)) {
+    return { status: 'normal', label: '' };
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('libur') || lower.includes('cuti')) {
+    return { status: 'libur', label: trimmed };
+  }
+  if (/\bpjj\b|daring|jarak jauh|online/i.test(lower)) {
+    return { status: 'pjj', label: trimmed };
+  }
+  if (lower.includes('non-kbm') || lower.includes('non kbm') || lower.includes('nonkbm')) {
+    return { status: 'non-kbm', label: trimmed };
+  }
+  return { status: 'normal', label: '' };
+}
+
 export function parseDoaRows(rows: Record<string, string>[]): Record<string, DoaSchedule> {
   const map: Record<string, DoaSchedule> = {};
   for (let i = 0; i < rows.length; i++) {
@@ -146,6 +164,19 @@ export function parseDoaRows(rows: Record<string, string>[]): Record<string, Doa
     }
     const isTugasMalaikat = String(tugasMalaikatRaw || '').trim().toUpperCase() === 'TRUE';
 
+    // Check Status pembelajaran column
+    let statusRaw = r['Status'] || '';
+    if (!statusRaw) {
+      for (const k of Object.keys(r)) {
+        const normKey = k.trim().toLowerCase();
+        if (normKey === 'status' || normKey === 'status pembelajaran') {
+          statusRaw = r[k];
+          break;
+        }
+      }
+    }
+    const normalizedStatus = normalizeLearningStatus(statusRaw);
+
     const schedule: DoaSchedule = {
       tanggal: formattedTanggal || r['Tanggal'] || '',
       isoDate: primaryIso || originalIso || '',
@@ -157,7 +188,9 @@ export function parseDoaRows(rows: Record<string, string>[]): Record<string, Doa
       renungan: r['Renungan'] || '',
       malaikatTuhan: r['Malaikat Tuhan'] || '',
       doaPenutup: r['Doa Penutup'] || '',
-      tugasMalaikatTuhan: isTugasMalaikat
+      tugasMalaikatTuhan: isTugasMalaikat,
+      learningStatus: normalizedStatus.status,
+      learningStatusLabel: normalizedStatus.label || undefined
     };
 
     if (primaryIso) {

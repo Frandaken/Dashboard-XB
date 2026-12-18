@@ -113,6 +113,65 @@ function parseSimpleCSV(text) {
     return obj;
   });
 }
+function normalizeLearningStatus(raw) {
+  const trimmed = (raw || "").trim();
+  if (!trimmed || trimmed === "-" || /^(normal|kbm|tatap muka|ptm)$/i.test(trimmed)) {
+    return { status: "normal", label: "" };
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("libur") || lower.includes("cuti")) {
+    return { status: "libur", label: trimmed };
+  }
+  if (/\bpjj\b|daring|jarak jauh|online/i.test(lower)) {
+    return { status: "pjj", label: trimmed };
+  }
+  if (lower.includes("non-kbm") || lower.includes("non kbm") || lower.includes("nonkbm")) {
+    return { status: "non-kbm", label: trimmed };
+  }
+  return { status: "normal", label: "" };
+}
+function rowMatchesISODate(rowTanggal, targetISO) {
+  const m = (rowTanggal || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return false;
+  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return iso === targetISO;
+}
+function extractStatusFromDoaRow(row) {
+  if (!row) return { status: "normal", label: "" };
+  let statusRaw = row["Status"] || "";
+  if (!statusRaw) {
+    for (const k of Object.keys(row)) {
+      const normKey = k.trim().toLowerCase();
+      if (normKey === "status" || normKey === "status pembelajaran") {
+        statusRaw = row[k];
+        break;
+      }
+    }
+  }
+  return normalizeLearningStatus(statusRaw);
+}
+async function fetchLearningStatusForDate(targetISODate, fetchFn, sheetFeeds) {
+  const defaultFetch = async (url) => {
+    const res = await fetch(url, { headers: { "User-Agent": "KelasXB-PushService/1.0" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  };
+  const doFetch = fetchFn || defaultFetch;
+  try {
+    const doaUrl = sheetFeeds?.doa || "https://docs.google.com/spreadsheets/d/e/2PACX-1vRU3A29DVHfQZkjsDcUPnAojvTldw2tpSxSGwaG1O8m4pXD8I8NVPeaF0U1TLYtqUzZjDJujYRu1OHp/pub?gid=0&single=true&output=csv";
+    const doaCsv = await doFetch(doaUrl);
+    const doaRows = parseSimpleCSV(doaCsv);
+    const dateRow = doaRows.find((r) => rowMatchesISODate(r["Tanggal"], targetISODate));
+    const parsed = extractStatusFromDoaRow(dateRow);
+    return {
+      status: parsed.status,
+      label: parsed.label,
+      notificationsPaused: parsed.status !== "normal"
+    };
+  } catch {
+    return { status: "normal", label: "", notificationsPaused: false };
+  }
+}
 function cleanDescriptionText(desc) {
   if (!desc) return { title: "" };
   const clean = desc.replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/div>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
@@ -318,20 +377,26 @@ async function buildTomorrowNotification(targetISODate, fetchFn, calendarFeeds, 
     console.warn("MBG fetch notice:", e.message);
   }
   const doaPetugas = {};
+  let learningStatus = "normal";
+  let learningStatusLabel = "";
   try {
     const doaUrl = sheetFeeds?.doa || "https://docs.google.com/spreadsheets/d/e/2PACX-1vRU3A29DVHfQZkjsDcUPnAojvTldw2tpSxSGwaG1O8m4pXD8I8NVPeaF0U1TLYtqUzZjDJujYRu1OHp/pub?gid=0&single=true&output=csv";
     const doaCsv = await doFetch(doaUrl);
     const doaRows = parseSimpleCSV(doaCsv);
-    const dateRow = doaRows.find((r) => (r["Tanggal"] || "").trim() === targetDDMMYYYY);
+    const dateRow = doaRows.find((r) => rowMatchesISODate(r["Tanggal"], targetDateKey) || (r["Tanggal"] || "").trim() === targetDDMMYYYY);
     if (dateRow) {
       doaPetugas.doaPagi = dateRow["Doa Pagi"] || void 0;
       doaPetugas.renungan = dateRow["Renungan"] || void 0;
       doaPetugas.malaikatTuhan = dateRow["Malaikat Tuhan"] || void 0;
       doaPetugas.doaPenutup = dateRow["Doa Penutup"] || void 0;
+      const parsedStatus = extractStatusFromDoaRow(dateRow);
+      learningStatus = parsedStatus.status;
+      learningStatusLabel = parsedStatus.label;
     }
   } catch (e) {
     console.warn("Doa fetch notice:", e.message);
   }
+  const notificationsPaused = learningStatus !== "normal";
   const iceBreakingList = [];
   try {
     const ibUrl = sheetFeeds?.icebreaking || "https://docs.google.com/spreadsheets/d/e/2PACX-1vRU3A29DVHfQZkjsDcUPnAojvTldw2tpSxSGwaG1O8m4pXD8I8NVPeaF0U1TLYtqUzZjDJujYRu1OHp/pub?gid=1073417057&single=true&output=csv";
@@ -421,6 +486,9 @@ async function buildTomorrowNotification(targetISODate, fetchFn, calendarFeeds, 
     mbgList,
     doaPetugas,
     iceBreakingList,
+    learningStatus,
+    learningStatusLabel,
+    notificationsPaused,
     hasSchedule,
     notification
   };
@@ -481,6 +549,22 @@ class RoutineNotificationManager {
       this.calendarFeeds,
       this.sheetFeeds
     );
+    if (data.notificationsPaused && !force) {
+      const statusDisplay = data.learningStatusLabel || data.learningStatus;
+      return {
+        ok: true,
+        sent: 0,
+        total: 0,
+        targetDate: data.targetDate,
+        hasSumatif: false,
+        hasPr: false,
+        paused: true,
+        learningStatus: data.learningStatus,
+        learningStatusLabel: data.learningStatusLabel,
+        notification: data.notification,
+        message: `Push notifikasi dihentikan sementara karena status pembelajaran untuk ${data.formattedDate} adalah ${statusDisplay}.`
+      };
+    }
     if (!data.hasSchedule && !force) {
       return {
         ok: true,
@@ -489,6 +573,8 @@ class RoutineNotificationManager {
         targetDate: data.targetDate,
         hasSumatif: false,
         hasPr: false,
+        learningStatus: data.learningStatus,
+        learningStatusLabel: data.learningStatusLabel,
         notification: data.notification,
         message: `Tidak ada jadwal atau aktivitas sekolah untuk ${data.formattedDate}. Notifikasi tidak dikirim.`
       };
@@ -589,6 +675,26 @@ class RoutineNotificationManager {
       this.timer = null;
     }
   }
+  async getLearningStatusSummary() {
+    const today = getWIBNow();
+    const tomorrow = getTomorrowWIB(today.dateObj);
+    const [todayStatus, tomorrowStatus] = await Promise.all([
+      fetchLearningStatusForDate(today.iso, this.fetchFn, this.sheetFeeds),
+      fetchLearningStatusForDate(tomorrow.iso, this.fetchFn, this.sheetFeeds)
+    ]);
+    return {
+      today: {
+        iso: today.iso,
+        formattedDate: today.formattedDate,
+        ...todayStatus
+      },
+      tomorrow: {
+        iso: tomorrow.iso,
+        formattedDate: tomorrow.formattedDate,
+        ...tomorrowStatus
+      }
+    };
+  }
   getStatus() {
     const now = getWIBNow();
     const state = this.getState();
@@ -607,6 +713,8 @@ class RoutineNotificationManager {
 export {
   RoutineNotificationManager,
   buildTomorrowNotification,
+  fetchLearningStatusForDate,
   getTomorrowWIB,
-  getWIBNow
+  getWIBNow,
+  normalizeLearningStatus
 };

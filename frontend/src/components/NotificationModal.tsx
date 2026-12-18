@@ -20,6 +20,14 @@ import {
 } from 'lucide-react';
 import { usePushNotifications } from '../hooks/usePushNotifications';
 
+interface LearningStatusSummaryItem {
+  iso: string;
+  formattedDate: string;
+  status: 'normal' | 'libur' | 'pjj' | 'non-kbm';
+  label: string;
+  notificationsPaused: boolean;
+}
+
 interface NotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -49,6 +57,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   const [testSent, setTestSent] = useState<boolean>(false);
   const [routineTestSent, setRoutineTestSent] = useState<boolean>(false);
+  const [pauseNotice, setPauseNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,6 +65,28 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
+      fetch('/api/push/status')
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          const today: LearningStatusSummaryItem | undefined = data?.learningStatus?.today;
+          const tomorrow: LearningStatusSummaryItem | undefined = data?.learningStatus?.tomorrow;
+          if (tomorrow?.notificationsPaused) {
+            const label = tomorrow.label || tomorrow.status;
+            setPauseNotice(
+              `Pengingat H-1 pukul 19.00 WIB dijeda sementara karena status untuk ${tomorrow.formattedDate} adalah ${label}.`
+            );
+          } else if (today?.notificationsPaused) {
+            const label = today.label || today.status;
+            setPauseNotice(
+              `Push notifikasi dijeda sementara karena status hari ini (${today.formattedDate}) adalah ${label}.`
+            );
+          } else {
+            setPauseNotice(null);
+          }
+        })
+        .catch(() => {
+          setPauseNotice(null);
+        });
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
@@ -207,6 +238,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   Dikirim setiap malam pukul <strong className="text-[#0F1420] dark:text-[#F8FAFC] tabular-nums">19.00 WIB</strong> sebelum hari sekolah, berisi ringkasan pelajaran, peringatan <strong className="text-[#0F1420] dark:text-[#F8FAFC]">sumatif dan tugas</strong>, serta petugas piket dan MBG.
                 </p>
               </div>
+
+              {pauseNotice && (
+                <div className="px-4 py-3 bg-[#FFF9E6] dark:bg-[#241B09] text-xs text-[#78350F] dark:text-[#FDE68A] flex items-start gap-2.5">
+                  <BellOff className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed font-medium">{pauseNotice}</span>
+                </div>
+              )}
 
               {error && (
                 <div className="px-4 py-3 bg-[#FFF1F2] dark:bg-[#2A1219] text-xs text-[#9F1239] dark:text-[#FDA4AF] flex items-start gap-2">

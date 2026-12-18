@@ -89,6 +89,19 @@ export function formatDailySummary(params: DailySummaryParams): string {
   lines.push('_Semangat belajar dan bertugas untuk hari ini!_');
   lines.push('');
 
+  // Learning status note (when Libur, PJJ, or Kegiatan non-KBM)
+  if (doa?.learningStatus && doa.learningStatus !== 'normal') {
+    const statusText =
+      doa.learningStatusLabel ||
+      (doa.learningStatus === 'libur'
+        ? 'Libur'
+        : doa.learningStatus === 'pjj'
+        ? 'PJJ'
+        : 'Kegiatan non-KBM');
+    lines.push(`📌 *Status Pembelajaran:* ${statusText}`);
+    lines.push('');
+  }
+
   // Song of the week (if available)
   if (songData.song && songData.song !== '-' && songData.song.toLowerCase() !== 'blank') {
     lines.push('> 🎵 *Lagu Wajib Pekan Ini:*');

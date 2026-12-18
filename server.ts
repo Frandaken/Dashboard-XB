@@ -944,14 +944,19 @@ app.get('/api/push/vapid-public-key', (_req, res) => {
 });
 
 // Push API: Status & Count
-app.get('/api/push/status', (_req, res) => {
+app.get('/api/push/status', async (_req, res) => {
   const subs = loadSubscriptions();
   const schedulerStatus = routineManager.getStatus();
+  let learningStatus: any = null;
+  try {
+    learningStatus = await routineManager.getLearningStatusSummary();
+  } catch {}
   res.json({
     enabled: Boolean(vapidKeys.publicKey),
     subscriberCount: subs.length,
     vapidPublicKey: vapidKeys.publicKey,
-    scheduler: schedulerStatus
+    scheduler: schedulerStatus,
+    learningStatus
   });
 });
 
@@ -1124,9 +1129,27 @@ app.post('/api/push/send-test', async (req, res) => {
 // Push API: Broadcast Notification to all subscribers
 app.post('/api/push/broadcast', async (req, res) => {
   try {
-    const { title, body, icon, url, tag, topic } = req.body || {};
+    const { title, body, icon, url, tag, topic, force } = req.body || {};
     if (!title || !body) {
       return res.status(400).json({ error: 'title and body are required' });
+    }
+
+    if (!force) {
+      try {
+        const summary = await routineManager.getLearningStatusSummary();
+        if (summary.today.notificationsPaused) {
+          const statusDisplay = summary.today.label || summary.today.status;
+          return res.json({
+            ok: true,
+            sent: 0,
+            total: loadSubscriptions().length,
+            paused: true,
+            learningStatus: summary.today.status,
+            learningStatusLabel: summary.today.label,
+            message: `Push notifikasi dihentikan sementara karena status pembelajaran hari ini adalah ${statusDisplay}.`
+          });
+        }
+      } catch {}
     }
 
     const subs = loadSubscriptions();
@@ -1547,6 +1570,7 @@ async function startServer() {
         allowedHosts: true,
         hmr: false,
         ws: false,
+        watch: null,
       },
       appType: 'spa',
     }).then(vite => {
@@ -1639,10 +1663,10 @@ async function startServer() {
   };
 
   server.on('error', (err: NodeJS.ErrnoException) => {
-    if (err.code === 'EADDRINUSE' && listenRetries < 5) {
+    if (err.code === 'EADDRINUSE' && listenRetries < 15) {
       listenRetries += 1;
-      console.warn(`Port ${PORT} busy during restart (attempt ${listenRetries}/5), retrying in 400ms...`);
-      setTimeout(listenOnPort, 400);
+      console.warn(`Port ${PORT} busy during restart (attempt ${listenRetries}/15), retrying in 300ms...`);
+      setTimeout(listenOnPort, 300);
       return;
     }
     console.error('Unhandled server error:', err);

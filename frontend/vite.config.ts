@@ -4,12 +4,14 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
+      ...(command === 'build'
+        ? [
+            VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon.ico',
@@ -101,7 +103,8 @@ export default defineConfig(() => {
         devOptions: {
           enabled: false
         }
-      })
+      })]
+        : [])
     ],
     resolve: {
       alias: {

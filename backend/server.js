@@ -866,14 +866,19 @@ app.get('/api/push/vapid-public-key', (req, res) => {
 });
 
 // Push API: Status & Count
-app.get('/api/push/status', (req, res) => {
+app.get('/api/push/status', async (req, res) => {
   const subs = loadSubscriptions();
   const schedulerStatus = routineManager.getStatus();
+  let learningStatus = null;
+  try {
+    learningStatus = await routineManager.getLearningStatusSummary();
+  } catch {}
   res.json({
     enabled: Boolean(vapidKeys.publicKey),
     subscriberCount: subs.length,
     vapidPublicKey: vapidKeys.publicKey,
-    scheduler: schedulerStatus
+    scheduler: schedulerStatus,
+    learningStatus
   });
 });
 
@@ -1044,9 +1049,27 @@ app.post('/api/push/broadcast', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized: Admin authorization required to broadcast' });
   }
   try {
-    const { title, body, icon, url, tag, topic } = req.body || {};
+    const { title, body, icon, url, tag, topic, force } = req.body || {};
     if (!title || !body) {
       return res.status(400).json({ error: 'title and body are required' });
+    }
+
+    if (!force) {
+      try {
+        const summary = await routineManager.getLearningStatusSummary();
+        if (summary.today.notificationsPaused) {
+          const statusDisplay = summary.today.label || summary.today.status;
+          return res.json({
+            ok: true,
+            sent: 0,
+            total: loadSubscriptions().length,
+            paused: true,
+            learningStatus: summary.today.status,
+            learningStatusLabel: summary.today.label,
+            message: `Push notifikasi dihentikan sementara karena status pembelajaran hari ini adalah ${statusDisplay}.`
+          });
+        }
+      } catch {}
     }
 
     const subs = loadSubscriptions();

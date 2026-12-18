@@ -1,3 +1,5 @@
+export type LearningStatus = 'normal' | 'libur' | 'pjj' | 'non-kbm';
+
 export interface DoaSchedule {
   tanggal: string;
   isoDate: string;
@@ -10,6 +12,8 @@ export interface DoaSchedule {
   malaikatTuhan: string;
   doaPenutup: string;
   tugasMalaikatTuhan?: boolean;
+  learningStatus?: LearningStatus;
+  learningStatusLabel?: string;
 }
 
 export interface MbgSchedule {

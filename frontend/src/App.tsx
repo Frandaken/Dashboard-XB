@@ -36,6 +36,7 @@ import { EventNoticeBanner } from './components/EventNoticeBanner';
 import { SitatibSummaryBanner } from './components/SitatibSummaryBanner';
 import { SitatibActivityBanner } from './components/SitatibActivityBanner';
 import { WebsiteAgendaBanner } from './components/WebsiteAgendaBanner';
+import { LearningStatusBanner } from './components/LearningStatusBanner';
 import type { ReceiptLightboxData } from './components/ReceiptLightboxModal';
 import { NextLessonToast, NextLessonInfo } from './components/NextLessonToast';
 import { usePushNotifications } from './hooks/usePushNotifications';
@@ -271,8 +272,9 @@ export default function App() {
         candidates.push(cand);
       };
 
-      // 1. Jadwal Pelajaran hari ini
-      const todaySchedule = dataStore.pelajaranByDate[todayIso] || [];
+      // 1. Jadwal Pelajaran hari ini (lewati saat hari libur)
+      const todayLearningStatus = dataStore.doaByDate[todayIso]?.learningStatus || 'normal';
+      const todaySchedule = todayLearningStatus === 'libur' ? [] : (dataStore.pelajaranByDate[todayIso] || []);
       let academicCounter = 0;
       for (let idx = 0; idx < todaySchedule.length; idx++) {
         const period = todaySchedule[idx];
@@ -393,6 +395,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [
+    dataStore.doaByDate,
     dataStore.pelajaranByDate,
     dataStore.sitatibActivitiesByDate,
     dataStore.websiteAgendaByDate
@@ -1247,7 +1250,9 @@ export default function App() {
     disabled: isAnyModalOpen || is404
   });
 
-  // Information for the currently displayed active date
+  // Information for today & the currently displayed active date
+  const todayDoa = dataStore.doaByDate[todayWIB.iso];
+  const todayLearningStatus = todayDoa?.learningStatus || 'normal';
   const activeInfo = useMemo(() => parseISODateParts(activeISO), [activeISO]);
   const activeDow = activeInfo.dowName;
   const activeMbg = dataStore.mbgByDate[activeISO];
@@ -1803,6 +1808,16 @@ export default function App() {
                 onToggleDarkMode={toggleDarkMode}
               />
 
+              {/* Today's Learning Status Banner (hidden when normal) */}
+              {todayLearningStatus !== 'normal' && (
+                <LearningStatusBanner
+                  status={todayLearningStatus}
+                  label={todayDoa?.learningStatusLabel}
+                  dateFormatted={todayWIB.formattedDate}
+                  scope="today"
+                />
+              )}
+
               {/* Hero Section Tabs: Switch between Daily Schedule and Upcoming Deadlines */}
               <div className="flex items-center justify-between gap-2 p-1 bg-[#ECEFF6] dark:bg-[#161B27] rounded-xl border border-[#CBD3E4] dark:border-[#2E374E] flex-shrink-0">
                 <div className="flex items-center gap-1 w-full sm:w-auto" role="tablist" aria-label="Pilihan Tampilan Agenda">
@@ -1978,6 +1993,16 @@ export default function App() {
                                 : `Menampilkan agenda hari efektif terdekat: ${activeInfo.formattedDate}.`}
                             </span>
                           </div>
+                        )}
+
+                        {/* Viewed Date Learning Status Notice (when browsing a non-today date with non-normal status) */}
+                        {activeISO !== todayWIB.iso && activeDoa?.learningStatus && activeDoa.learningStatus !== 'normal' && (
+                          <LearningStatusBanner
+                            status={activeDoa.learningStatus}
+                            label={activeDoa.learningStatusLabel}
+                            dateFormatted={activeInfo.formattedDate}
+                            scope="date"
+                          />
                         )}
 
                         {/* 1. SITATIB Pengumuman Banner */}

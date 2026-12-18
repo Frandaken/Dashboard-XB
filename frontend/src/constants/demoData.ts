@@ -26,12 +26,12 @@ export const MONTH_ID: string[] = [
 ];
 
 export const DEMO_CSV = {
-  doa: `Tanggal,Hari,Bacaan Injil,Bab,Ayat,Doa Pagi,Renungan,Malaikat Tuhan,Doa Penutup,Keterangan,Tugas Malaikat Tuhan
-30/08/2026,Senin,Lukas,4,16-30,Andre,Asther,Adi,Joel,,FALSE
-01/09/2026,Selasa,Lukas,4,31-37,Kim,Adriano,Fellix,Felice,,FALSE
-02/09/2026,Rabu,Lukas,4,38-44,Retna,Joshua,Steven,Vickey,,FALSE
-03/09/2026,Kamis,Lukas,5,1-11,Virgi,Lionel,Valerie,Teresia,,FALSE
-04/09/2026,Jumat,Lukas,5,33-39,Frans,Mahalia,Bintang,Alexander,,FALSE
+  doa: `Tanggal,Hari,Bacaan Injil,Bab,Ayat,Doa Pagi,Renungan,Malaikat Tuhan,Doa Penutup,Keterangan,Tugas Malaikat Tuhan,Status
+30/08/2026,Senin,Lukas,4,16-30,Andre,Asther,Adi,Joel,,FALSE,Libur
+01/09/2026,Selasa,Lukas,4,31-37,Kim,Adriano,Fellix,Felice,,FALSE,PJJ
+02/09/2026,Rabu,Lukas,4,38-44,Retna,Joshua,Steven,Vickey,,FALSE,Kegiatan non-KBM
+03/09/2026,Kamis,Lukas,5,1-11,Virgi,Lionel,Valerie,Teresia,,FALSE,
+04/09/2026,Jumat,Lukas,5,33-39,Frans,Mahalia,Bintang,Alexander,,FALSE,
 07/09/2026,Senin,Lukas,6,6-11,Claudya,Sandro,Devina,Alecha,,FALSE
 08/09/2026,Selasa,Lukas,6,12-19,Ashley,Evan,Grace,Kekey,,FALSE
 09/09/2026,Rabu,Lukas,6,20-26,Franda,Dhimy,Prita,Dimas,,FALSE
